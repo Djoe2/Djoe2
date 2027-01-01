@@ -212,7 +212,7 @@ function setup(t){reset();let s=SH[SH.length-1];for(const q of SH)if(t>=q[0]-1e-
   const b=ball(T);bl.position.copy(b.p);const mv=ball(T+.02).p.sub(ball(T-.02).p);if(mv.lengthSq()>1e-6){const ax=v3(mv.z,0,-mv.x).normalize();bl.ball.quaternion.setFromAxisAngle(ax,b.spin)}
   scene.updateMatrixWorld();cam.near=.03;cam.updateProjectionMatrix();PU.ctr.value.set(.5,.5);d.c();
   if(st.shake){const f=t*31;cam.position.add(v3(noise(f,1),noise(f,2),noise(f,3)).multiplyScalar(st.shake));cam.rotateZ(noise(f,4)*st.shake*.6)}
-  cam.updateProjectionMatrix();cam.updateMatrixWorld();if(st.pov)PL[st.pov].U.uPov.value=1;for(const id in PL){const q=PL[id];q.root.visible=!st.hide.includes(id)&&(id==='Y'||st.pov||st.close||q.root.position.distanceTo(cam.position.clone().setY(0))>1.1);if(q.out)q.out.visible=q.root.visible}
+  cam.updateProjectionMatrix();cam.updateMatrixWorld();if(st.pov)PL[st.pov].U.uPov.value=1;for(const id in PL){const q=PL[id];q.root.visible=!st.hide.includes(id)&&(id==='Y'||st.pov||st.close||q.root.position.distanceTo(cam.position.clone().setY(0))>1.1);if(q.out)q.out.visible=!st.close&&q.root.visible}
   const od=cam.position.distanceTo(b.p);bl.outl.visible=false;
   for(let i=0;i<rings.length;i++){const r=st.rings[i],m=rings[i];m.visible=!!r;if(r){m.position.set(r[0].x,.035,r[0].z);m.scale.setScalar(Math.max(.001,r[1]));m.material.uniforms.c.value.set(r[2]);m.material.uniforms.o.value=r[3]}}
   for(let i=0;i<rib.length;i++){const r=st.rib[i],m=rib[i];m.visible=!!r&&r[3]>0;if(m.visible){m.setPath(r[0],r[2]);const u=m.material.uniforms;u.c.value.set(r[1]);u.p.value=r[3];u.o.value=r[4];u.dash.value=r[5]}}
