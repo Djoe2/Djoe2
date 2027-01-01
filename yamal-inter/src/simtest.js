@@ -1,0 +1,6 @@
+import * as THREE from 'three';import * as B from './body.js';import * as W from './world.js';import * as S from './sim.js';
+await B.loadAll();const w=1080,h=1080,r=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true});r.setSize(w,h);r.shadowMap.enabled=true;r.toneMapping=THREE.NoToneMapping;
+const s=new THREE.Scene(),l=new THREE.DirectionalLight('#fff',2.6),wd=W.buildWorld(s),bl=W.buildBall(s);wd.setLed('BARCELONA  0 – 2  INTER');s.add(l,l.target,new THREE.HemisphereLight('#8fb4ff','#24402c',1.3));l.castShadow=true;l.shadow.mapSize.set(2048,2048);Object.assign(l.shadow.camera,{left:-14,right:14,top:14,bottom:-14,far:120});l.shadow.normalBias=.03;S.initSim(s);
+const cam=new THREE.PerspectiveCamera(40,1,.05,600);
+window.at=(T,p,k,f=40)=>{for(const id in S.PL){const a=S.act(id,T);S.PL[id].set(a.p,a.x,a.z,a.yaw,a.o)}const b=S.ball(T);bl.position.copy(b.p);cam.fov=f;cam.updateProjectionMatrix();cam.position.set(...p);cam.lookAt(...k);l.target.position.set(...k);l.position.set(k[0]-18,40,k[2]+22);W.U.focus.value.set(k[0],0,k[2]);W.U.hit.value.set(54.3,1.3,-1.95,S.netHit(T));r.render(s,cam);return Object.keys(S.PL).map(i=>i+S.PL[i].root.position.toArray().map(x=>x.toFixed(1)))};
+window.fol=(T,id,dx,y,dz,f=40)=>{const p=S.pos(id,T);return window.at(T,[p.x+dx,y,p.z+dz],[p.x,.95,p.z],f)};

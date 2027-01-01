@@ -1,0 +1,10 @@
+import * as THREE from 'three';import * as B from './body.js';
+await B.loadAll();const W=1600,H=1100;const r=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
+const s=new THREE.Scene();s.background=new THREE.Color('#1c4a35');const l=new THREE.DirectionalLight('#fff4e0',2.6);l.position.set(3,6,5);l.castShadow=true;l.shadow.camera.left=-6;l.shadow.camera.right=6;l.shadow.camera.top=4;l.shadow.camera.bottom=-4;l.shadow.mapSize.set(2048,2048);l.shadow.normalBias=.02;s.add(l,new THREE.HemisphereLight('#8fb4ff','#24402c',1.1));
+const g=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshLambertMaterial({color:'#2f7d3b'}));g.rotation.x=-Math.PI/2;g.receiveShadow=true;s.add(g);
+const Y={vr:'yamal',kit:'barca',num:19,name:'LAMINE YAMAL',skin:'#8a5a3c',hair:'curly',hairCol:'#e8b64c',hair2:'#2a1b12',boot:'#28d7e8',boot2:'#ff5aa5',tape:1};
+const mk=o=>{const p=new B.Player(o);s.add(p.root);return p};
+const a=mk(Y),b=mk(Y),c=mk(Y),d=mk({vr:'b',kit:'inter',num:9,name:'THURAM',skin:'#6b432c',hair:'short',boot:'#ff7a1a'}),e=mk({vr:'a',kit:'inter',num:22,name:'MKHITARYAN',skin:'#d9a27c',hair:'full',beard:1,boot:'#222'}),f=mk({vr:'a',kit:'gk',num:1,name:'SOMMER',skin:'#e0b08d',hair:'full',hairCol:'#8d6a3c',gloves:1,long:1,boot:'#fff'});
+a.set(B.newPose(),-3.2,0,.35);b.set(B.clip('run',.18),-2.0,0,.9);const kc=B.CLIPS.kick.contact;c.set(B.clip('kick',kc),-.6,0,.6);d.set(B.stance('b'),.9,0,-.3);e.set(B.clip('run2',.5),2.1,0,Math.PI+.4);f.set(B.stance('a',{crouch:1,arms:.8,wide:.25}),3.3,0,0);
+const cam=new THREE.PerspectiveCamera(30,W/H,.05,100);
+window.shot=k=>{if(k==0){cam.position.set(0,1.5,8.2);cam.lookAt(0,.9,0)}if(k==1){cam.fov=22;cam.updateProjectionMatrix();cam.position.set(-2.7,1.72,1.7);cam.lookAt(-3.2,1.62,0)}if(k==2){cam.fov=30;cam.updateProjectionMatrix();cam.position.set(.6,.5,2.6);cam.lookAt(.2,.45,0)}if(k==3){cam.fov=26;cam.updateProjectionMatrix();cam.position.set(3.0,1.55,2);cam.lookAt(3.3,1.3,0)}r.render(s,cam)};window.shot(0);
