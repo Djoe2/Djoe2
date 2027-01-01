@@ -8,11 +8,14 @@ export async function loadAll(){
   await Promise.all(['yamal','a','b','c','s'].map(async k=>{const d=DATA[k]=await(await fetch('/assets/p_'+k+'.json')).json(),f=d.sc=TRUE_H[k]/d.height;d.height*=f;d.neck=d.neck.map(x=>x*f);for(const b of d.bones){b.h=b.h.map(x=>x*f);b.t=b.t.map(x=>x*f)}}));
   const mc=await (await fetch('/assets/mocap.json')).json();
   for(const k in mc){const c=mc[k];CLIPS[k]={...c,q:dec(c.q,Float32Array)}}
-  MOTION=await(await fetch('/assets/motion.json')).json();for(const k in MOTION){const m=MOTION[k];m.q=dec(m.q,Int16Array);m.r=dec(m.r,Float32Array);m.c=dec(m.c,Uint8Array)}
+  MOTION=await(await fetch('/assets/motion.json')).json();for(const k in MOTION){const m=MOTION[k];m.q=dec(m.q,Int16Array);m.r=dec(m.r,Float32Array);m.c=dec(m.c,Uint8Array);calm(m)}
   await Promise.all(['skin_dark','skin_light','skin_mid','skin_mix','suit','suitl','h1','h2','h4','eye','eyeb','brow','lash','shoe'].map(n=>new THREE.TextureLoader().loadAsync('/assets/tex/'+n+'.webp').then(t=>{t.anisotropy=8;t.wrapS=t.wrapT=THREE.RepeatWrapping;TEX[n]=t})));
   BN=DATA.yamal.bones.map(b=>b.n);BN.forEach((n,i)=>BI[n]=i);PAR=DATA.yamal.bones.map(b=>b.p);
   KIDS=BN.map((_,i)=>{const r=[];BN.forEach((_,j)=>{let k=j;while(k>=0){if(k===i){r.push(j);break}k=PAR[k]}});return r});
 }
+// low-pass the upper body (gaussian over time): legs and root stay exactly as captured so boots keep their grip
+function calm(m){const nb=31,q=m.q,src=Float32Array.from(q),S={LowerBack:3,Spine:3,Spine1:4,Neck:5,Neck1:5,Head:6};for(const s of['Left','Right'])Object.assign(S,{[s+'Shoulder']:5,[s+'Arm']:4.2,[s+'ForeArm']:4.2,[s+'Hand']:5,[s+'FingerBase']:5,[s+'HandFinger1']:5,[s[0]+'Thumb']:5});
+  const names=BN.length?BN:DATA.yamal.bones.map(b=>b.n);names.forEach((n,i)=>{const sg=S[n];if(!sg)return;const r=Math.ceil(sg*2.5);for(let f=0;f<m.n;f++){const o=(f*nb+i)*4;const a=[0,0,0,0];for(let k=-r;k<=r;k++){const g=Math.max(0,Math.min(m.n-1,f+k)),p=(g*nb+i)*4,w=Math.exp(-k*k/(2*sg*sg));const d=src[p]*src[o]+src[p+1]*src[o+1]+src[p+2]*src[o+2]+src[p+3]*src[o+3]<0?-w:w;for(let j=0;j<4;j++)a[j]+=src[p+j]*d}const L=Math.hypot(...a)||1;for(let j=0;j<4;j++)q[o+j]=Math.round(a[j]/L*32767)}})}
 // ---------- pose maths: q = global rotation delta per bone (body frame, facing +z) ----------
 const NB=31,Q=THREE.Quaternion,V=THREE.Vector3;
 export const newPose=()=>{const q=new Float32Array(NB*4);for(let i=0;i<NB;i++)q[i*4+3]=1;return{q,r:[0,null,0]}};
@@ -62,9 +65,9 @@ export const LIGHT={tones:null};
 export function toonRamp(){const d=new Uint8Array([92,92,92,255, 160,160,160,255, 255,255,255,255, 255,255,255,255]);const t=new THREE.DataTexture(d,4,1);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t}
 const geoCache={};
 function buildGeo(vr,o){const D=DATA[vr],key=vr+o.hair+(o.gloves?1:0)+(o.long?1:0);if(geoCache[key])return geoCache[key];
-  const P=[],N=[],SI=[],SW=[],PT=[],I=[],UV=[];const add=(p,n,si,sw,idx,part,uv)=>{const b=P.length/3;for(const x of p)P.push(x);for(const x of n)N.push(x);for(const x of si)SI.push(x);for(const x of sw)SW.push(x);for(const x of uv)UV.push(x);for(let i=0;i<p.length/3;i++)PT.push(part);for(const x of idx)I.push(x+b)};
-  const get=k=>{const g=D.parts[k];return{p:dec(g.p,Float32Array).map(x=>x*D.sc),n:dec(g.n,Float32Array),uv:dec(g.uv,Float32Array),si:dec(g.si,Uint16Array),sw:dec(g.sw,Float32Array),i:dec(g.i,Uint32Array)}};
-  const hipY=D.bones[BI.LeftUpLeg].h[1],shx=D.bones[BI.LeftArm].h[0];const put=(k,part)=>{const g=get(k);if(part===1||part===8)for(let i=0;i<g.p.length;i+=3)if(Math.abs(g.p[i])<shx+.05){const q=Math.max(0,Math.min(1,(hipY+.17-g.p[i+1])/.13));const r=Math.hypot(g.p[i],g.p[i+2]-.03)||1;g.p[i]+=g.p[i]/r*.020*q;g.p[i+2]+=(g.p[i+2]-.03)/r*.020*q}add(g.p,g.n,g.si,g.sw,g.i,part,g.uv);return g};
+  const P=[],N=[],SI=[],SW=[],PT=[],I=[],UV=[],CV=[];const add=(p,n,si,sw,idx,part,uv,cv)=>{const b=P.length/3;for(let i=0;i<p.length/3;i++)CV.push(cv?cv[i]:0);for(const x of p)P.push(x);for(const x of n)N.push(x);for(const x of si)SI.push(x);for(const x of sw)SW.push(x);for(const x of uv)UV.push(x);for(let i=0;i<p.length/3;i++)PT.push(part);for(const x of idx)I.push(x+b)};
+  const get=k=>{const g=D.parts[k];return{p:dec(g.p,Float32Array).map(x=>x*D.sc),n:dec(g.n,Float32Array),uv:dec(g.uv,Float32Array),c:g.c?dec(g.c,Float32Array):null,si:dec(g.si,Uint16Array),sw:dec(g.sw,Float32Array),i:dec(g.i,Uint32Array)}};
+  const hipY=D.bones[BI.LeftUpLeg].h[1],shx=D.bones[BI.LeftArm].h[0];const put=(k,part)=>{const g=get(k);add(g.p,g.n,g.si,g.sw,g.i,part,g.uv,g.c);return g};
   put('skin',0);put(o.long?'shirtl':'shirt',o.long?8:1);put('shorts',2);put('socks',3);put('shoes',4);const ey=put('eyes',5);put('brows',10);put('lashes',11);if(o.gloves)put('hand',9);
   if(['h1','h2','h4'].includes(o.hair))put(o.hair,12);
   const s=get('scalp'),hb=BI.Head,top=D.height;
@@ -85,7 +88,7 @@ function buildGeo(vr,o){const D=DATA[vr],key=vr+o.hair+(o.gloves?1:0)+(o.long?1:
           if(k<SG){const A0=k*RD+j,B0=k*RD+(j+1)%RD;id.push(A0,B0,B0+RD,A0,B0+RD,A0+RD)}}}
       add(pp,nn,si,sw,id,6,uu)}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(UV,2));
-  g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(SI,4));g.setAttribute('skinWeight',new THREE.Float32BufferAttribute(SW,4));g.setAttribute('part',new THREE.Float32BufferAttribute(PT,1));g.setIndex(I);
+  g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(SI,4));g.setAttribute('skinWeight',new THREE.Float32BufferAttribute(SW,4));g.setAttribute('part',new THREE.Float32BufferAttribute(PT,1));g.setAttribute('cav',new THREE.Float32BufferAttribute(CV,1));g.setIndex(I);{const J=[];for(let i=0;i<I.length;i+=3){const q=PT[I[i]];if(q<=4||q===7||q===8||q===9)J.push(I[i],I[i+1],I[i+2])}const e=new THREE.BufferGeometry();for(const k of['position','normal','skinIndex','skinWeight','part'])e.setAttribute(k,g.getAttribute(k));e.setIndex(J);g.userData.edge=e}
   const e=ey.p;let ex=0,eyy=0,ez=-9,c=0;for(let i=0;i<e.length;i+=3)if(e[i]>0){ex+=e[i];eyy+=e[i+1];ez=Math.max(ez,e[i+2]);c++}
   g.userData.eye=[ex/c,eyy/c,ez];geoCache[key]=g;return g}
 function numTex(num,name,col){const c=document.createElement('canvas');c.width=1024;c.height=512;const x=c.getContext('2d');x.textAlign='center';x.fillStyle=col;x.strokeStyle=col;
@@ -94,9 +97,9 @@ function numTex(num,name,col){const c=document.createElement('canvas');c.width=1
   x.font='700 78px BarlowB';x.fillText(name,768,95);x.font='330px Anton';x.fillText(num,768,440);
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
 const COL=h=>new THREE.Color(h);
-const KITS={barca:{a:'#0b2f8f',b:'#a3103a',c:'#ffd23c',shorts:'#0b2768',socks:'#0b2768',num:'#ffd84a'},inter:{a:'#dde1ea',b:'#dde1ea',c:'#15234f',shorts:'#dde1ea',socks:'#dde1ea',num:'#14306e'},gk:{a:'#ffb400',b:'#ffb400',c:'#1a1a22',shorts:'#ffb400',socks:'#ffb400',num:'#1a1a22'}};
+const KITS={barca:{a:'#0a35b0',b:'#b30c38',c:'#ffd23c',shorts:'#0b2768',socks:'#0b2768',num:'#ffd84a'},inter:{a:'#dde1ea',b:'#dde1ea',c:'#15234f',shorts:'#dde1ea',socks:'#dde1ea',num:'#14306e'},gk:{a:'#ffb400',b:'#ffb400',c:'#1a1a22',shorts:'#ffb400',socks:'#ffb400',num:'#1a1a22'}};
 export const RAMP={t:null};
-const FRAG_HEAD=`varying float vPart;varying vec3 vRest;varying vec3 vRestN;varying vec2 vU;uniform vec3 uSkin,uHair,uHair2,uA,uB,uC,uSh,uSo,uBoot,uBoot2,uEye,uRim;
+const FRAG_HEAD=`varying float vPart,vCav;varying vec3 vRest;varying vec3 vRestN;varying vec2 vU;uniform vec3 uSkin,uHair,uHair2,uA,uB,uC,uSh,uSo,uBoot,uBoot2,uEye,uRim;
 uniform sampler2D uNum,tSkin,tSuit,tShoe,tHair,tEye,tBrow,tLash;uniform float uPov,uBeard,uTape,uElb,uNeck,uChest,uHip,uKnee,uCuff,uFade,uWrist,uCap,uTop;uniform vec4 uTint;
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
@@ -106,7 +109,7 @@ vec3 bumpN(vec3 N,float h){vec3 X=dFdx(-vViewPosition),Y=dFdy(-vViewPosition);ve
 `;
 const FRAG_COL=`
   int pt=int(vPart+.5); vec3 rp=vRest; vec3 c=uSkin; float ax=abs(rp.x);
-  if(pt==0&&ax<.24&&rp.y<uNeck-.115&&rp.y>uHip)discard; if(pt==0&&ax>.088&&ax<uCuff-.035&&rp.y>uHip&&rp.y<uNeck+.05)discard;
+  if(pt==0&&ax<.24&&rp.y<uNeck-.115&&rp.y>uHip)discard; if(pt==0&&ax>.088&&ax<uCuff-.010&&rp.y>uHip&&rp.y<uNeck+.05)discard;
   if(uPov>.5&&rp.y>uNeck-.02&&(pt==0||pt>4)&&pt!=8&&pt!=9&&ax<.2)discard; if(uPov>.5&&(pt==1||pt==8)&&rp.y>uNeck-.05)discard;
   float bz=vRestN.z;float front=step(uEye.z-.05,rp.z);
   if(pt==0){ c=pow(texture2D(tSkin,vU).rgb,vec3(2.2))/.35; c=mix(vec3(dot(c,vec3(.33))),c,.75); c=uSkin*mix(vec3(1.),c,.92); gRough=.50;gSSS=1.;
@@ -117,12 +120,12 @@ const FRAG_COL=`
     float oil=front*(1.-smoothstep(.0,.03,ax))*smoothstep(uEye.y-.05,uEye.y+.05,rp.y); gRough-=.10*oil; 
     if(uTape>0.&&rp.x<0.&&rp.y<uWrist+.045&&rp.y>uWrist-.055){float e=smoothstep(.0,.004,uWrist+.045-rp.y);c=mix(c,vec3(.86)*(.86+.14*sin((rp.y+rp.x*.5)*900.)),e);gSSS=0.;gRough=.9;}
     }
-  if(pt==1||pt==8){ bool sl=ax>.185&&rp.y>uChest-.12; float sd=rp.x>0.?1.:0.; if(sl||pt==8&&ax>.19) sd=1.-sd; c=mix(uB,uA,sd); if(!sl){float mid=smoothstep(.0,.03,ax);c*=mix(.93,1.,mid);}
+  if(pt==1||pt==8){ bool sl=ax>.185+1.1*max(0.,uChest+.045-rp.y)&&rp.y>uChest-.12; float sd=rp.x>0.?1.:0.; if(sl||pt==8&&ax>.19) sd=1.-sd; c=mix(uB,uA,sd); if(!sl){float mid=smoothstep(.0,.03,ax);c*=mix(.93,1.,mid);}
     gRough=.72;gSheen=1.; vec2 uv=vec2(rp.x/.46,(rp.y-uChest)/.46);
-    float e=0.; if(vU.x<.017) e=1.; if(sl&&pt==1&&vU.y<.020) e=1.; c=mix(c,uC,e);
+    float e=0.; if(vU.x<.017) e=1.; if(!sl&&rp.y>uNeck-.052&&ax<.105) e=max(e,smoothstep(.003,.0,abs(length(vec2(ax,rp.z-.01))-.088)-.007)); if(!sl&&ax>.035&&ax<.19&&abs(vRestN.x)>.90&&rp.y<uNeck-.16) e=max(e,smoothstep(.016,.012,abs(rp.z-.02))); if(sl&&pt==1&&vU.y<.020) e=1.; c=mix(c,uC,e);
     if(bz>.0){uv.x=.25+uv.x*.5;}else{uv.x=.75-uv.x*.5;} uv.y=.5+uv.y; vec4 n=(uv.y>0.&&uv.y<1.&&!sl&&ax<.2)?texture2D(uNum,uv):vec4(0.); c=mix(c,n.rgb,n.a); gRough=mix(gRough,.5,n.a);
     // drape: real cloth-fold normal data, projected
-    vec2 f1=vec2(.07+.24*(.5+rp.x*1.35*(bz>0.?1.:-1.)),.06+.46*clamp((rp.y-uHip)/.62,0.,1.)); if(sl)f1=vec2(.48+.20*clamp((ax-.18)/.2,0.,1.),.1+.3*fract((rp.y-rp.z)*1.9)); vec3 q=texture2D(tSuit,f1).rgb; float am=sl?.8:mix(1.35,.5,smoothstep(uChest-.05,uNeck-.08,rp.y)); gN=(q.rg*2.-1.)*am; gAO=mix(1.,.45+.55*q.b,.55*am);
+    vec2 f1=vec2(.07+.24*(.5+rp.x*1.35*(bz>0.?1.:-1.)),.06+.46*clamp((rp.y-uHip)/.62,0.,1.)); if(sl)f1=vec2(.48+.20*clamp((ax-.18)/.2,0.,1.),.1+.3*fract((rp.y-rp.z)*1.9)); vec3 q=texture2D(tSuit,f1).rgb; float am=sl?.5:mix(.62,.28,smoothstep(uChest-.05,uNeck-.08,rp.y)); gN=(q.rg*2.-1.)*am; gAO=mix(1.,.45+.55*q.b,.55*am);{float v=clamp(-vCav,0.,1.3),r=clamp(vCav,0.,1.3);c=mix(c,c*c*.55+c*.16,v*.75);c*=1.+.28*r;gAO*=1.-.5*v;gRough-=.10*r;}
     float fd=clamp(1.-length(fwidth(rp.xy))*900.,0.,1.); vec2 w=rp.xy*vec2(760.,760.); gH=(sin(w.x)*sin(w.y))*.00010*fd; c*=1.-.10*fd*step(.3,sin(w.x)*sin(w.y)); }
   if(pt==2){if(rp.y<uKnee+.085||rp.y>uHip+.0)discard;c=uSh;if(rp.y<uKnee+.098)c=uSh*.82; vec3 q=texture2D(tSuit,vU).rgb; gN=(q.rg*2.-1.)*1.5; gAO=mix(1.,q.b,.8); gRough=.68;gSheen=1.; if(ax>.15+(uHip-rp.y)*.20&&abs(rp.z-.02)<.012) c=uC; float fd=clamp(1.-length(fwidth(rp.xy))*900.,0.,1.);gH=sin(rp.x*760.)*sin(rp.y*760.)*.0001*fd;}
   if(pt==3){c=uSo; float yy=rp.y; if(yy>uKnee-.085&&yy<uKnee-.062) c=uC; float a=atan(rp.z-.02,ax-.12);gH=sin(a*40.)*.00018;gAO=.94+.06*sin(a*40.);gRough=.85;gSheen=.6; gN=vec2(0.);float w=sin(rp.y*210.+sin(a*3.)*1.6)*(1.-smoothstep(uKnee-.34,uKnee-.24,rp.y))*.0006;gH+=w;}
@@ -151,7 +154,7 @@ export class Player{
     this.U=U;
     const m=new THREE.MeshStandardMaterial({metalness:0,roughness:.6,side:THREE.DoubleSide,envMap:ENV,envMapIntensity:.55});
     m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
-      s.vertexShader='attribute float part;varying float vPart;varying vec3 vRest;varying vec3 vRestN;varying vec2 vU;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvPart=part;vRest=position;vRestN=normal;vU=uv;');
+      s.vertexShader='attribute float part,cav;varying float vPart,vCav;varying vec3 vRest;varying vec3 vRestN;varying vec2 vU;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvPart=part;vCav=cav;vRest=position;vRestN=normal;vU=uv;');
       s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nREPL').replace('varying vec3 vViewPosition;','').replace('REPL','varying vec3 vViewPosition;\n'+FRAG_HEAD)
        .replace('#include <color_fragment>',FRAG_COL).replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(gRough,.05,1.);')
        .replace('#include <normal_fragment_maps>',`if(pt==1||pt==8)normal=pert(normal,gN,rp.xy*vec2(bz>0.?1.:-1.,1.));else if(pt==2)normal=pert(normal,gN,vU);normal=bumpN(normal,gH);`)
@@ -169,9 +172,12 @@ export class Player{
         float rim=pow(1.-nv,3.6)*smoothstep(-.3,.6,normal.y+.2); if(pt!=5&&pt<10)outgoingLight+=uRim*rim*.38*gAO*(.25+diffuseColor.rgb);
         outgoingLight=mix(outgoingLight,uTint.rgb,uTint.a);
         #include <opaque_fragment>`)};
-    m.customProgramCacheKey=()=>'real1';
-    this.mesh=new THREE.SkinnedMesh(g,m);this.mesh.castShadow=true;this.mesh.receiveShadow=true;this.mesh.frustumCulled=false;this.ow={value:0};this.out={visible:false};
-    this.root=new THREE.Group();this.root.add(this.bones[0],this.mesh);
+    m.customProgramCacheKey=()=>'real3';
+    this.mesh=new THREE.SkinnedMesh(g,m);this.mesh.castShadow=true;this.mesh.receiveShadow=true;this.mesh.frustumCulled=false;this.ow={value:1};
+    const em=new THREE.MeshBasicMaterial({color:'#05070f',side:THREE.BackSide});em.onBeforeCompile=s=>{s.uniforms.uNeck=U.uNeck;s.uniforms.uHip=U.uHip;s.uniforms.uCuff=U.uCuff;s.uniforms.uKnee=U.uKnee;s.uniforms.uPov=U.uPov;s.uniforms.ow=this.ow;s.vertexShader='attribute float part;varying float vP;varying vec3 vR;uniform float ow;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvP=part;vR=position;').replace('#include <skinning_vertex>','#include <skinning_vertex>\n{vec3 on=(boneMatX*vec4(normal,0.)*skinWeight.x+boneMatY*vec4(normal,0.)*skinWeight.y+boneMatZ*vec4(normal,0.)*skinWeight.z+boneMatW*vec4(normal,0.)*skinWeight.w).xyz;float dd=length(cameraPosition-transformed);transformed+=normalize(on)*ow*clamp(dd*.00085,.0008,.009);}');
+      s.fragmentShader='varying float vP;varying vec3 vR;uniform float uNeck,uHip,uCuff,uKnee,uPov;\n'+s.fragmentShader.replace('#include <color_fragment>','int pt=int(vP+.5);float ax=abs(vR.x);if(pt==0&&ax<.24&&vR.y<uNeck-.115&&vR.y>uHip)discard;if(pt==0&&ax>.088&&ax<uCuff-.010&&vR.y>uHip&&vR.y<uNeck+.05)discard;if(pt==2&&(vR.y<uKnee+.085||vR.y>uHip))discard;if(uPov>.5&&vR.y>uNeck-.06)discard;')};
+    em.customProgramCacheKey=()=>'edge1';this.out=new THREE.SkinnedMesh(g.userData.edge,em);this.out.frustumCulled=false;this.out.bind(this.skel,new THREE.Matrix4());this.out.bindMode='detached';this.out.bindMatrixInverse.identity();
+    this.root=new THREE.Group();this.root.add(this.bones[0],this.mesh,this.out);
     this.mesh.bind(this.skel,new THREE.Matrix4());
     this.mesh.bindMode='detached';this.mesh.bindMatrixInverse.identity();
   }
@@ -183,7 +189,7 @@ export class Player{
     this.root.position.set(x,y,z);const yq=new Q().setFromAxisAngle(new V(0,1,0),yaw);if(tilt)yq.multiply(tilt);this.root.quaternion.copy(yq);
     this.root.updateMatrixWorld(true);
     // skinned vertices are produced in world space: mesh matrixWorld must be identity
-    for(const m of[this.mesh]){m.matrixAutoUpdate=false;m.matrixWorldAutoUpdate=false;m.matrixWorld.identity()}
+    for(const m of[this.mesh,this.out]){m.matrixAutoUpdate=false;m.matrixWorldAutoUpdate=false;m.matrixWorld.identity()}
     this.skel.update();return this}
   world(bone,off=[0,0,0]){return new V(...off).applyMatrix4(this.bones[BI[bone]].matrixWorld)}
   ghost(col,op){this.U.uTint.value.set(...COL(col).toArray(),.82);for(const m of[this.mesh.material]){m.transparent=true;m.opacity=op;m.depthWrite=true}this.out.visible=false;this.mesh.castShadow=false}

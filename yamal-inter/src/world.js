@@ -9,7 +9,7 @@ export function buildWorld(scene){
     s.fragmentShader='varying vec3 vW;uniform float bp;\n'+NOISE+`float ln(float d,float w){float a=fwidth(d)*.8+.004;return 1.-smoothstep(w-a,w+a,abs(d));}
       float seg(vec2 p,vec2 a,vec2 b){vec2 q=clamp(p,min(a,b),max(a,b));return length(p-q);}\n`+s.fragmentShader.replace('#include <color_fragment>',`
       vec2 p=vW.xz; vec2 q=vec2(abs(p.x),abs(p.y));
-      float st=step(.5,fract(p.x/11.)); vec3 g=mix(vec3(.055,.255,.060),vec3(.085,.345,.080),st);
+      float st=step(.5,fract(p.x/11.)); vec3 g=mix(vec3(.017,.122,.030),vec3(.029,.172,.038),st);
       float n=vn(p*1.3)*.5+vn(p*7.)*.3+vn(p*vec2(60.,44.))*.35; g*=.78+.38*n;
       float w=.06,l=0.;
       #define S(ax,ay,bx,by) {float d=seg(q,vec2(ax,ay),vec2(bx,by));float a=fwidth(d)+.004;l=max(l,1.-smoothstep(w-a,w+a,d));}
@@ -23,7 +23,7 @@ export function buildWorld(scene){
   let sd=11;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};for(let i=0;i<N;i++){o[i*4]=rnd()*7;o[i*4+1]=rnd()*7;o[i*4+2]=.016+rnd()*.024;o[i*4+3]=rnd()*6.28}
   bg.setAttribute('o',new THREE.InstancedBufferAttribute(o,4));bg.instanceCount=N;
   const bm=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{f:U.focus},vertexShader:`attribute vec4 o;uniform vec3 f;varying float h;varying vec2 w;void main(){vec2 c=mod(o.xy-f.xz,7.)-3.5+f.xz;w=c;h=position.y;float a=o.w;vec3 p=vec3(c.x+cos(a)*position.x*1.3+cos(a*3.)*.012*h,position.y*o.z,c.y+sin(a)*position.x*1.3+sin(a*3.)*.012*h);float d=length(c-f.xz);p.y*=smoothstep(3.5,2.2,d);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`.replace('smoothstep(3.5,2.2,d)','(1.-smoothstep(2.2,3.5,d))'),
-    fragmentShader:`varying float h;varying vec2 w;void main(){float st=step(.5,fract(w.x/11.));vec3 g=mix(vec3(.05,.245,.058),vec3(.08,.34,.078),st);gl_FragColor=vec4(g*(.55+1.05*h),1.);}`});
+    fragmentShader:`varying float h;varying vec2 w;void main(){float st=step(.5,fract(w.x/11.));vec3 g=mix(vec3(.016,.128,.030),vec3(.028,.182,.038),st);gl_FragColor=vec4(g*(.55+1.05*h),1.);}`});
   const blades=new THREE.Mesh(bg,bm);blades.frustumCulled=false;scene.add(blades);
   // ---- goal
   const post=new THREE.MeshToonMaterial({color:'#ffffff'}),goal=new THREE.Group(),ink=new THREE.MeshBasicMaterial({color:'#0a0b14',side:THREE.BackSide});

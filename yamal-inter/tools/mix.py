@@ -1,9 +1,12 @@
 """Synthesise score + SFX and mix under the voice. usage: mix.py vo.mp3 out.wav"""
 import sys,subprocess,numpy as np
 from scipy.signal import butter,sosfilt,fftconvolve
-SR=48000;DUR=53.2;N=int(SR*DUR);rng=np.random.default_rng(4)
+SR=48000;DUR=48.6;N=int(SR*DUR);rng=np.random.default_rng(4)
 vo=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',sys.argv[1],'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32).astype(float)
-vo=np.pad(vo,(0,max(0,N-len(vo))))[:N]
+import json,os
+_raw=vo;vo=np.zeros(N)
+for a,b,o in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../assets/vo_cuts.json'))):
+    x=_raw[int(a*SR):int(b*SR)].copy();f=int(.012*SR);x[:f]*=np.linspace(0,1,f);x[-f*2:]*=np.linspace(1,0,f*2);k=int(o*SR);vo[k:k+len(x)]+=x[:N-k]
 mus=np.zeros((N,2));fx=np.zeros((N,2));amb=np.zeros((N,2));T=np.arange(N)/SR
 def bp(x,lo=None,hi=None,o=2):
     if lo and hi:s=butter(o,[lo,hi],'band',fs=SR,output='sos')
@@ -50,33 +53,30 @@ def crowd(d,lo=250,hi=2400):
     for k in range(14):
         f=rng.uniform(170,420);w=np.cumsum(f*(1+.03*np.sin(2*np.pi*rng.uniform(.3,1.4)*t+k)))/SR;v=v+np.sign(np.sin(2*np.pi*w))*(.5+.5*np.sin(2*np.pi*rng.uniform(.2,.7)*t+k))
     return x*(1+.5*m)+bp(v,350,1500)*.045
-# ---- ambience: stadium bed; drops out in frozen shots; erupts on goal
-env=np.interp(T,[0,1.6,3.3,3.5,5.7,6.9,9,15.4,16.6,18,21,25.9,28,32.2,35.4,38,39,39.8,40.4,41.4,42.35,42.45,43.3,43.55,44.6,49,52.4,53.2],[.35,.6,.6,.15,.18,.3,.13,.14,.32,.20,.16,.36,.16,.24,.13,.10,.03,.0,.16,.26,.36,.10,.12,.85,1.0,.62,.30,.35])
+# ---- ambience: stadium bed that thins out as the tension rises, dead silent before the strike, erupts on the net
+HIT=37.56;POSTT=40.71;NET=42.02
+env=np.interp(T,[0,1.9,3.9,5.4,6,7,11.2,11.8,13,14.5,19,19.8,20.6,22.2,25.5,27.2,28,31,33.4,35.2,36.6,36.95,HIT,HIT+.6,40.3,POSTT,POSTT+.1,41.9,42.15,43.2,45.3,47.6,48.6],[.30,.34,.22,.20,.13,.10,.12,.34,.20,.10,.12,.30,.16,.12,.14,.26,.12,.09,.06,.05,.02,.0,.0,.10,.20,.24,.08,.10,.85,1.0,.55,.42,.32])
 for c in(0,1):amb[:,c]=crowd(DUR)*env*.30
-t=tt(5);gr=crowd(5,300,3800)*np.minimum(1,t*7)*np.exp(-t*.55);add(amb,43.42,gr,.50,-.3);add(amb,43.48,crowd(5,300,3800)*np.minimum(1,t*6)*np.exp(-t*.5),.50,.3)
-# ---- score, D minor, 120bpm pulse
+t=tt(5);add(amb,NET+.02,crowd(5,300,3800)*np.minimum(1,t*7)*np.exp(-t*.55),.50,-.3);add(amb,NET+.08,crowd(5,300,3800)*np.minimum(1,t*6)*np.exp(-t*.5),.50,.3)
 m=lambda n:440*2**((n-69)/12)
 def pad(ns,d,br=900):
     t=tt(d);x=0
     for n in ns:
         for dt in(-.06,.05,.0):x=x+2*((m(n+dt)*t+rng.random())%1)-1
     e=np.minimum(1,t/.5)*np.minimum(1,(d-t)/.5);return bp(x,40,br)*e/len(ns)/2
-secs=[(0,5.75,[38,50,53],900),(6.95,9.0,[38,50,57],420),(9.0,15.4,[34,46,53],480),(15.4,18,[36,48,55],900),(18,22,[38,50,53],560),(22,26,[34,46,50],700),(26,28,[36,48,52],1000),(28,32.3,[31,43,50],650),(32.3,35.6,[33,45,49],900),(35.6,39.0,[38,50,51],420),(40.45,42.4,[33,45,49],1400),(43.5,46.2,[38,50,57,62,65],3200),(46.2,48.0,[34,46,53,58,62],3000),(48.0,49.3,[36,48,55,60,64],3000),(49.3,53.2,[38,50,53],900)]
+secs=[(0,3.9,[38,50,53],700),(3.9,5.45,[33,45,49],420),(6,11.3,[38,50,57],380),(11.3,13.05,[36,48,55],850),(13.05,19.05,[34,46,53],430),(19.05,20.65,[36,48,52],900),(20.65,25.6,[31,43,50],460),(25.6,27.95,[33,45,49],850),(27.95,33.35,[38,50,51],380),(33.35,36.6,[37,49,50],300),(39.5,40.7,[33,45,49],1100),(42.02,44.45,[38,50,57,62,65],3200),(44.45,46.9,[34,46,53,58,62],2400),(46.9,48.6,[38,50,53],800)]
 for a,b,ns,br in secs:
-    x=pad(ns,b-a+.5,br)
-    add(mus,a,x,.20 if br<2000 else .24,-.35);add(mus,a,pad(ns,b-a+.5,br),.20 if br<2000 else .24,.35)
+    x=pad(ns,b-a+.5,br);add(mus,a,x,.20 if br<2000 else .24,-.35);add(mus,a,pad(ns,b-a+.5,br),.20 if br<2000 else .24,.35)
 def pluck(n,d=.22,br=1800):
     t=tt(d);return bp(2*((m(n)*t)%1)-1+np.sin(2*np.pi*m(n-12)*t),60,br)*np.exp(-t*16)
 for a,b,ns,br in secs:
-    if b-a<1.2:continue
-    k=0;s=np.ceil(a/.25)*.25
-    while s<b-.1:
-        q=[ns[0]+12,ns[0]+12,ns[-1],ns[0]+12,ns[1]+ (12 if k%8==4 else 0),ns[0]+12,ns[-1],ns[1]][k%8];hot=(a>=15 and a<36) or a<6 or a>40
-        add(mus,s,pluck(q,br=900+br),.16 if hot else .08,.45*(-1)**k)
-        if hot and k%2==0 and a<48:add(mus,s,boom(.35,50,60,12),.22)
-        if a>43 and a<49 and k%4==2:
-            t=tt(.3);add(mus,s,bp(nz(.3),700,8000)*np.exp(-t*16),.16)
-        k+=1;s+=.25
+    if b-a<1.2 or br<=300:continue
+    k=0;u=np.ceil(a/.25)*.25
+    while u<b-.1:
+        q=[ns[0]+12,ns[0]+12,ns[-1],ns[0]+12,ns[1]+(12 if k%8==4 else 0),ns[0]+12,ns[-1],ns[1]][k%8];hot=br>=700
+        add(mus,u,pluck(q,br=900+br),.15 if hot else .06,.45*(-1)**k)
+        if hot and k%2==0:add(mus,u,boom(.35,50,60,12),.22)
+        k+=1;u+=.25
 # ---- footsteps: Yamal's real foot-plants from the baked motion, through each shot's time warp (see SH in main.js)
 import json,base64,os
 _m=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../assets/motion.json')))['Y']
@@ -89,54 +89,48 @@ def plants(a,b,warp):
             if W[0]<T0<W[-1]:o.append(float(np.interp(T0,W,ts)))
     o=[x for i,x in enumerate(sorted(o)) if i==0 or x-sorted(o)[i-1]>.06];print('steps %.1f-%.1f'%(a,b),np.round(o,2));return o
 # ---- cues
-cut=[1.66,3.36,5.72,6.95,9.34,11.5,15.42,16.62,18.02,21.06,25.92,28.02,29.64,32.28,33.78,35.56,38,40.48,41.46,44.28,46.2,49.24]
-for c in cut:add(fx,c-.28,whoosh(.45,350,2400,.62),.16,rng.uniform(-.5,.5))
-add(fx,.0,boom(),.75);add(fx,.0,whoosh(1.7,160,3200,.93),.50);add(fx,.55,boom(1.2),.45)
-for s in plants(1.66,3.36,lambda t:1.75+t*.92):add(fx,s,step(),.35,rng.uniform(-.2,.2))
-for s in(1.8,2.3,2.85):add(fx,s,touch(),.5)
-add(fx,2.85,riser(.5),.4);add(fx,3.36,boom(2.2,38,90,2),.9);add(fx,3.55,tick(),.3)
-d=1.2;t=tt(d);rw=np.sin(2*np.pi*np.cumsum(500+900*abs(np.sin(t*23))+900*t)/SR)*.25+sweep(nz(d),3500,700)*.9;add(fx,5.74,rw*(.6+.4*np.sign(np.sin(t*90))),.34);add(fx,6.93,boom(.8,55,60,7),.6)
-for s in np.arange(7.05,9.2,.86):add(fx,s,heart(),.55)
-add(fx,9.55,whoosh(.5,500,3000),.2);add(fx,10.05,bp(np.sin(2*np.pi*90*tt(.7))*np.exp(-tt(.7)*4),None,800),.5,.4)
-for s in(11.65,13.65,21.2,23.3):add(fx,s,boom(.6,60,80,9),.45);add(fx,s,tick(),.25)
-add(fx,12.3,whoosh(.9,400,3000),.34,.5);add(fx,14.2,whoosh(.9,400,3000),.34,.6)
-for s in(15.45,15.95,16.3):add(fx,s,heart(),.6)
-add(fx,15.9,riser(.75),.5)
-add(fx,16.64,whoosh(.7,250,4200,.3),.85,-.2);add(fx,16.66,grass(.6),.5);add(fx,16.66,boom(1,50,90,5),.7)
-for s in plants(16.62,18.02,lambda t:.78+(t/1.4)**1.25*1.35):add(fx,s,step(),.45,(s-17.4))
-for s in(16.72,17.3,17.85):add(fx,s,touch(),.55)
-for b in(17.04,27.12,34.5):add(fx,b,boom(.5,70,120,10),.75);add(fx,b,bp(nz(.15),1200,7000)*np.exp(-tt(.15)*40),.4)
-g=.16
-for s in plants(18.02,21.06,lambda t:1.62+t*.40):add(fx,s,step(),g+.1);g+=.06
-for s in np.arange(18.3,21,.40):add(fx,s,tick(),.12)
-add(fx,21.95,whoosh(.8,300,1800),.25,.6);add(fx,23.3,whoosh(.8,500,3600),.3,-.5);add(fx,24.4,whoosh(.5,700,5000),.3,-.3)
-add(fx,26.05,grass(.5),.4);add(fx,26.64,boom(1,45,80,4),.6);add(fx,27.05,grass(.6),.6);add(fx,27.1,whoosh(.6,300,3500,.3),.6)
-for s in plants(25.92,28.02,lambda t:3.02+t*.45 if t<.72 else 3.344+(t-.72)*.22 if t<1.25 else 3.46+(t-1.25)):add(fx,s,step(),.45)
-add(fx,26.7,touch(),.6);add(fx,27.3,touch(),.6)
-for i in range(4):add(fx,29.72+i*.26,boom(.3,75+i*9,60,14),.55);add(fx,29.72+i*.26,tick(),.35)
-add(fx,31.44,boom(1,40,60,4),.7)
-add(fx,32.5,heart(),.6);add(fx,33.2,heart(),.65);add(fx,33.0,riser(.85),.35);add(fx,33.9,touch(),.9);add(fx,33.86,grass(.35),.35);add(fx,34.5,whoosh(.7,300,3600,.35),.55)
-for s in(35.7,36.5,37.3):add(fx,s,heart(),.65)
-add(fx,38.03,boom(.4,70,80,10),.45);add(fx,38.64,boom(.4,90,90,10),.5)
-add(fx,38.3,riser(1.56),.55);add(fx,39.02,heart(),.9);add(fx,39.5,heart(),.95)
-add(fx,39.95,kick(),1.5);add(fx,39.96,boom(2.4,36,120,1.7),1.1)
-add(fx,40.35,whoosh(1.1,300,2600,.55),.6,-.3);add(fx,40.8,whoosh(.5,900,4500),.4,-.5);add(fx,41.5,whoosh(.8,400,3800,.6),.65,.4)
-add(fx,41.9,riser(.78),.5);add(fx,42.68,clang(),1.15);add(fx,42.68,boom(1.3,50,110,4),.9)
-add(fx,43.46,net(),1.3,-.1);add(fx,43.48,boom(2,42,80,2.3),.9);add(fx,44.28,boom(2.2,38,90,2),.9)
-for s in plants(44.28,46.2,lambda t:6.72+t*.85):add(fx,s,step(),.4)
-add(fx,46.2,boom(1,45,80,4),.55);add(fx,46.75,boom(.7,55,80,6),.5)
-for s in np.arange(49.4,52.6,1.0):add(fx,s,tick(),.5);add(fx,s+.5,tick(),.3)
-add(fx,49.42,boom(1.5,42,70,3),.7);add(fx,51.76,boom(1.5,36,70,2.2),.9);add(fx,52.3,riser(.9),.35)
+def hit(t,g=.75):add(fx,t,boom(.5,70,120,10),g);add(fx,t,bp(nz(.15),1200,7000)*np.exp(-tt(.15)*40),.45*g)
+def paint(t,d=.45,g=.75): # brush-streak wipe: three quick dry swipes
+    for k,p in((0,-.5),(.07,.1),(.15,.5)):add(fx,t+k,whoosh(d-.05*k,900,6500,.45),g*.55,p);add(fx,t+k+.03,bp(nz(.28),2500,9000)*np.sin(np.pi*tt(.28)/.28)**2,g*.30,p)
+for c in(1.95,3.95,11.3,13.05,20.65,22.15,24.75,27.95,29.3):add(fx,c-.28,whoosh(.45,350,2400,.62),.16,rng.uniform(-.5,.5))
+# real boots on turf, then the same run in 3D
+add(fx,0,boom(1.4),.6)
+for q in(.08,.36,.62):add(fx,q,step(),.5);add(fx,q+.03,grass(.25),.22)
+add(fx,.22,touch(),.6);add(fx,.58,touch(),.55);paint(.60,.42)
+add(fx,.62,boom(1,45,80,4),.5)
+for q in plants(1.0,1.95,lambda t:3.86+(t+1.0)*.5):add(fx,q,step(),.35)
+for i in range(3):add(fx,2.30+i*.28,boom(.3,75+i*9,60,14),.6);add(fx,2.30+i*.28,tick(),.35)
+add(fx,2.78,boom(1,42,70,4),.55);add(fx,4.23,boom(.7,55,80,6),.5);add(fx,4.57,boom(1.4,36,70,3),.6)
+d=.55;t=tt(d);rw=np.sin(2*np.pi*np.cumsum(500+900*abs(np.sin(t*23))+1900*t)/SR)*.25+sweep(nz(d),3500,700)*.9;add(fx,5.45,rw*(.6+.4*np.sign(np.sin(t*90))),.34);add(fx,5.99,boom(.8,55,60,7),.6)
+for q in(6.1,6.95,8.9,10.6,28.05,28.85,33.5,34.35,35.45,36.15):add(fx,q,heart(),.62)
+for q in(7.25,9.28,14.75,16.85):add(fx,q,boom(.6,60,80,9),.45);add(fx,q,tick(),.25)
+add(fx,7.9,whoosh(.9,400,3000),.32,.5);add(fx,9.75,whoosh(.9,400,3000),.32,.6);add(fx,10.7,riser(.62),.4)
+add(fx,11.32,whoosh(.7,250,4200,.3),.8,-.2);add(fx,11.34,grass(.6),.5);add(fx,11.34,boom(1,50,90,5),.6);hit(11.72)
+for q in plants(11.3,13.05,lambda t:.78+(t/1.4)**1.25*1.35):add(fx,q,step(),.45)
+for q in plants(13.05,14.6,lambda t:1.62+(.05+t*1.55)*.40):add(fx,q,step(),.28)
+for q in np.arange(13.2,14.6,.3):add(fx,q,tick(),.12)
+add(fx,15.5,whoosh(.8,300,1800),.25,.6);add(fx,16.95,whoosh(.8,500,3600),.3,-.5);add(fx,18.0,whoosh(.5,700,5000),.3,-.3)
+add(fx,19.10,grass(.6),.55);add(fx,19.12,whoosh(.6,300,3500,.3),.6);hit(19.57)
+for q in(19.3,19.9):add(fx,q,touch(),.55)
+add(fx,22.33,boom(.6,60,80,8),.5);add(fx,22.70,whoosh(.25,1200,6000,.5),.4);add(fx,23.2,boom(.5,60,70,8),.45);add(fx,23.65,boom(.5,52,70,8),.5)
+add(fx,24.9,riser(.75),.35);add(fx,25.75,touch(),.9);add(fx,25.72,grass(.35),.35);add(fx,26.65,whoosh(.7,300,3600,.35),.55);hit(27.27)
+add(fx,29.38,boom(.5,70,80,9),.5);add(fx,30.1,boom(.8,48,80,5),.6)
+for i in range(5):add(fx,31.43+i*.17,boom(.25,70+i*8,60,15),.45);add(fx,31.43+i*.17,tick(),.28)
+add(fx,31.95,boom(1,40,60,4),.55);add(fx,33.97,boom(2.0,34,60,2.2),.85);add(fx,35.3,boom(1.2,38,40,3),.35)
+# the silence: only breath-level heartbeats, real turf, then everything at once
+add(fx,36.76,bp(nz(.35),2500,9000)*np.sin(np.pi*tt(.35)/.35)**2,.28,.3);add(fx,37.12,step(),.45);add(fx,37.34,step(),.55);add(fx,37.36,grass(.15),.35)
+add(fx,HIT-.02,kick(),1.6);add(fx,HIT,boom(2.6,36,120,1.6),1.15);add(fx,HIT,bp(nz(.5),300,9000)*np.exp(-tt(.5)*9),.55)
+t=tt(2.0);add(fx,HIT+.25,np.sin(2*np.pi*3100*t)*np.exp(-t*1.6)*np.minimum(1,t*8),.035) # ringing ears
+add(fx,38.55,whoosh(1.0,300,2400,.55),.45,-.3);add(fx,39.55,whoosh(.8,400,3800,.6),.6,.4);add(fx,39.95,riser(.74),.45)
+add(fx,POSTT,clang(),1.2);add(fx,POSTT,boom(1.3,50,110,4),.9)
+add(fx,NET-.07,net(),1.3,-.1);add(fx,NET,boom(2,42,80,2.3),.95);paint(42.2,.38,.6);add(fx,42.5,net(),.7,.3);paint(43.03,.38,.7);add(fx,43.06,boom(2,38,90,2),.8)
+for q in plants(43.05,44.45,lambda t:6.72+(.1+t)*.85):add(fx,q,step(),.35)
+add(fx,45.72,boom(.6,55,80,7),.45);add(fx,46.57,boom(1,45,80,4),.65);add(fx,47.38,boom(1.2,38,70,3),.6);paint(48.22,.38,.7)
 # ---- defender vision: power-down sweep in, low hum, air back in on the way out
-VIS=[(11.52,15.42),(21.08,25.92),(29.66,32.28)]
+VIS=[(7.12,11.3),(14.62,19.05),(31.17,33.35)]
 for a,b in VIS:
     t=tt(.55);add(fx,a,np.sin(2*np.pi*np.cumsum(620*np.exp(-t*5)+55)/SR)*np.exp(-t*4),.50);add(fx,a,whoosh(.5,2600,260,.2),.35)
-    t=tt(b-a);h=(np.sin(2*np.pi*55*t)+.5*np.sin(2*np.pi*82.5*t+np.sin(t*3)))*np.minimum(1,t/.4)*np.minimum(1,(b-a-t)/.25);add(fx,a,h,.10)
-    add(fx,b-.30,whoosh(.35,300,4200,.8),.30)
-for s in(9.7,11.8,21.26,26.02,28.5,30.6,30.7,30.8,30.9,34.05,38.15,4.62,47.7):add(fx,s,tick(),.28)
-# ---- closing replay (see shot CC): strike, post, net, crowd
-add(fx,49.24,whoosh(.4,500,4200,.5),.4);rp=lambda q:49.24+(q-2.75)/1.22
-add(fx,rp(5.42),kick(),.9);add(fx,rp(6.24),clang(),.55);add(fx,rp(6.35),net(),.8);add(fx,rp(6.4),boom(1.2,42,80,3),.5)
+    t=tt(b-a);h=(np.sin(2*np.pi*55*t)+.5*np.sin(2*np.pi*82.5*t+np.sin(t*3)))*np.minimum(1,t/.4)*np.minimum(1,(b-a-t)/.25);add(fx,a,h,.10);add(fx,b-.30,whoosh(.35,300,4200,.8),.30)
 # reverb send
 ir=nz(1.8)*np.exp(-tt(1.8)*3.6);ir=bp(ir,250,5000);ir/=np.sqrt((ir**2).sum())
 for c in(0,1):fx[:,c]+=.28*fftconvolve(fx[:,c],ir)[:N];mus[:,c]+=.25*fftconvolve(mus[:,c],ir)[:N]
@@ -144,7 +138,7 @@ lowA=np.stack([bp(amb[:,c],None,380) for c in(0,1)],1);lowM=np.stack([bp(mus[:,c
 for a,b in VIS:w=np.maximum(w,np.interp(T,[a,a+.25,b-.12,b+.03],[0,1,1,0]))
 amb=amb*(1-w[:,None])+lowA*.8*w[:,None];mus=mus*(1-w[:,None])+lowM*w[:,None]
 # silence before strike for contrast
-gate=np.interp(T,[39.72,39.80,39.93,39.96],[1,.03,.03,1]);amb*=gate[:,None];mus*=gate[:,None]
+gate=np.interp(T,[36.5,36.9,40.2,40.6],[1,.0,.0,1]);amb*=gate[:,None];mus*=gate[:,None]
 # duck under the voice
 e=np.sqrt(np.maximum(0,bp(vo**2,None,6)));e=np.minimum(1,e/np.percentile(e,90));duck=1-.58*e
 v=vo/np.percentile(abs(vo[abs(vo)>.01]),98)*.62;v=bp(v,80,None);v=np.tanh(v*1.25)/1.1
@@ -152,5 +146,5 @@ mix=v[:,None]+(mus*.95+amb*.8)*duck[:,None]+fx*.50*(1-.30*e)[:,None]
 mix=np.tanh(mix*.95);mix[-240:]*=np.linspace(1,.0,240)[:,None]
 subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-af','loudnorm=I=-14:TP=-1.2:LRA=9',"-ar",'48000',sys.argv[2]],input=mix.astype(np.float32).tobytes(),check=True)
 def db(x):return 20*np.log10(np.sqrt((x**2).mean())+1e-9)
-for a,b in((7,9.3),(21,25.8),(36,39),(44.5,49)):
+for a,b in((6,11),(13,19),(28,33),(43.5,47.8)):
     i,j=int(a*SR),int(b*SR);print('%.0f-%.0f voice %.1f  bed %.1f dB'%(a,b,db(v[i:j]),db((mix-v[:,None])[i:j].mean(1))))
