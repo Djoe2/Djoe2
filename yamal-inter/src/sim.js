@@ -4,19 +4,19 @@ export const POST=new V(52.47,1.62,-3.56);
 export const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),sm=(a,b,x)=>{const t=cl((x-a)/(b-a));return t*t*(3-2*t)},lp=(a,b,t)=>a+(b-a)*t;
 const angl=(a,b,t)=>{let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return a+d*t};
 export const CAST={
- Y:{vr:'yamal',kit:'barca',num:19,name:'LAMINE YAMAL',skin:'#94613f',hair:'curly',hairCol:'#f0bd50',hair2:'#2a1b12',boot:'#28d7e8',boot2:'#ff5aa5',tape:1,
+ Y:{vr:'yamal',kit:'barca',num:19,name:'LAMINE YAMAL',skin:'#b07a52',skinTex:'skin_mix',hair:'curly',hairCol:'#ecc47a',hair2:'#20140d',boot:'#ff3f9a',boot2:'#a5ecf2',tape:1,
    k:[[-1.5,13.4,29.8],[0,14,29.2],[.5,14.15,29.15],[.85,14.4,28.5],[1.35,16.6,27.4],[2.2,22.6,24.2],[3,28.2,20.6],[3.35,30.4,18.7],[3.7,31.8,16.3],[4.2,34.2,13.6],[4.7,36,11.7],[5,36.6,10.4],[5.42,37.5,8.7],[6.1,38.9,7.7],[6.9,41,8.4],[8,44.5,13],[9.5,47.3,20],[11,49,27],[13,50,31]]},
- T:{vr:'b',kit:'inter',num:9,name:'THURAM',skin:'#6b432c',hair:'short',boot:'#ff7a1a',boot2:'#fff',look:1,k:[[-1.5,14.5,29.7],[0,14.82,29.15],[.5,14.9,29.12],[.85,15.1,29.35],[1.35,15.0,29.9],[2.2,17.6,28.6],[3,22.5,25],[4,29.5,19.5],[5.42,36,14.2],[7,39,12],[9,40,11.6]]},
- M:{vr:'a',kit:'inter',num:22,name:'MKHITARYAN',skin:'#d9a27c',hair:'full',beard:1,boot:'#1d1d26',boot2:'#e8e8f0',look:1,k:[[-1.5,34,16],[0,33.6,17.2],[2,33,18.4],[2.8,32,19.7],[3.35,31.7,20.4],[3.8,32.2,20.2],[4.5,34.4,17.2],[5.42,36.9,12.9],[7,39,10.4],[9,39.5,10]]},
- L:{vr:'a',kit:'inter',num:15,name:'',skin:'#d6a07e',hair:'short',hairCol:'#3a2618',beard:.6,boot:'#e9ff3a',boot2:'#111',look:1,k:[[-1.5,42,6.5],[0,41.4,7.6],[2.5,40.4,9],[3.6,39.6,10.4],[4.4,38.9,11.0],[4.6,38.6,11.15],[4.95,37.4,11.75],[5.3,36.6,12.25],[5.7,36.35,12.4],[9,36.3,12.45]]},
- D:{vr:'a',kit:'inter',num:95,name:'',skin:'#dcab88',hair:'full',hairCol:'#5b3d24',boot:'#fff',boot2:'#2a63c9',look:1,k:[[-1.5,44,2.5],[0,43.4,3.4],[3,42.4,4.4],[4.6,41.6,5.0],[5.3,40.7,4.75],[5.55,40.5,4.8],[7,40.6,4.9],[9,41,4.6]]},
- E:{vr:'a',kit:'inter',num:32,name:'',skin:'#e0b08d',hair:'short',hairCol:'#20160f',boot:'#ff3d6e',boot2:'#fff',look:1,k:[[-1.5,39,20.5],[0,39,19.4],[2.5,38.6,18.2],[4,38.6,15.4],[5.42,38.9,12.0],[6.5,39.6,11],[9,40,10.8]]},
- F:{vr:'b',kit:'inter',num:31,name:'',skin:'#e2b795',hair:'short',hairCol:'#7a5a33',boot:'#28d7e8',boot2:'#fff',look:1,k:[[-1.5,45,-4],[0,44.6,-3],[3,44,-1.4],[5.42,43.9,1.3],[6.4,45.4,.4],[9,46,0]]},
- G:{vr:'a',kit:'inter',num:20,name:'',skin:'#d9a27c',hair:'full',hairCol:'#1d140e',boot:'#ff7a1a',boot2:'#fff',look:1,k:[[-1.5,33,3],[0,33.6,4],[3,35,5.5],[5.42,36.4,5.6],[7,38,5.4],[9,38,5]]},
- S:{vr:'a',kit:'gk',num:1,name:'SOMMER',skin:'#e0b08d',hair:'full',hairCol:'#a88452',gloves:1,long:1,boot:'#fff',boot2:'#1a1a22',look:1,k:[[-1.5,50.6,1.7],[0,50.7,1.7],[4,51.1,1.35],[5.42,51.25,.75],[5.62,51.25,.6],[12,51.25,.6]]},
- b1:{vr:'yamal',kit:'barca',num:7,name:'',skin:'#d8a67f',hair:'full',boot:'#fff',look:1,k:[[-1.5,38,3],[0,39,4],[3,42.5,8],[5.42,45,9.6],[6.6,46.4,9],[8,45,12],[10,45.8,18],[13,47,28]]},
- b2:{vr:'yamal',kit:'barca',num:20,name:'',skin:'#dcae8a',hair:'full',hairCol:'#4a2f1b',boot:'#ff7a1a',look:1,k:[[-1.5,25,8],[0,26,8],[3,31.5,5],[5.42,34,1.5],[7,36.6,4],[9,42.4,15],[11,45.8,24],[13,47,29]]},
- b3:{vr:'b',kit:'barca',num:23,name:'',skin:'#54341f',hair:'short',boot:'#28d7e8',look:1,k:[[-1.5,6,27],[0,8,27],[2,15,30],[4,25,29.5],[5.42,31,27.5],[7,37,23],[9,44.5,22],[11,48,27.5],[13,49,31]]},
+ T:{vr:'b',kit:'inter',num:9,name:'THURAM',skin:'#734a31',skinTex:'skin_dark',hair:'twist',hairCol:'#14100d',beard:0.35,boot:'#ff7a1a',boot2:'#fff',look:1,k:[[-1.5,14.5,29.7],[0,14.82,29.15],[.5,14.9,29.12],[.85,15.1,29.35],[1.35,15.0,29.9],[2.2,17.6,28.6],[3,22.5,25],[4,29.5,19.5],[5.42,36,14.2],[7,39,12],[9,40,11.6]]},
+ M:{vr:'a',kit:'inter',num:22,name:'MKHITARYAN',skin:'#c98f6c',skinTex:'skin_mid',hair:'h4',hairCol:'#17110d',beard:0.75,boot:'#1d1d26',boot2:'#e8e8f0',look:1,k:[[-1.5,34,16],[0,33.6,17.2],[2,33,18.4],[2.8,32,19.7],[3.35,31.7,20.4],[3.8,32.0,20.0],[4.5,32.6,16.0],[5.42,34.7,10.9],[7,37,8.6],[9,37.6,8.2]]},
+ L:{vr:'s',kit:'inter',num:15,name:'ACERBI',skin:'#cf9a78',skinTex:'skin_light',hair:'h1',hairCol:'#2a1c13',beard:0.8,boot:'#e9ff3a',boot2:'#111',look:1,k:[[-1.5,42.6,5.5],[0,42.1,6.7],[2.5,41.3,8.1],[3.8,40.8,9.0],[4.7,40.3,9.5],[5.42,39.95,9.55],[6.5,40.3,8.9],[9,40.5,8.7]]},
+ D:{vr:'c',kit:'inter',num:95,name:'BASTONI',skin:'#d2a080',skinTex:'skin_light',hair:'h2',hairCol:'#4a3220',beard:0.3,boot:'#fff',boot2:'#2a63c9',look:1,k:[[-1.5,44,2.5],[0,43.5,3.6],[3,42.6,5.6],[4.6,42.0,7.0],[5.42,41.7,7.55],[7,41.9,7.0],[9,42.1,6.6]]},
+ E:{vr:'a',kit:'inter',num:32,name:'DIMARCO',skin:'#d0997a',skinTex:'skin_mid',hair:'none',hairCol:'#c9a86a',hair2:'#a58250',beard:0.6,boot:'#ff3d6e',boot2:'#fff',look:1,k:[[-1.5,39,21.5],[0,39,20.4],[2.5,39.2,18.8],[4,39.5,16.0],[5.42,39.9,12.2],[6.5,40.2,11],[9,40.4,10.6]]},
+ F:{vr:'b',kit:'inter',num:31,name:'BISSECK',skin:'#7b5036',skinTex:'skin_dark',hair:'twist',hairCol:'#15100c',beard:0.3,boot:'#28d7e8',boot2:'#fff',look:1,k:[[-1.5,45,-4],[0,44.6,-3],[3,44,-1.4],[5.42,43.9,1.3],[6.4,45.4,.4],[9,46,0]]},
+ G:{vr:'c',kit:'inter',num:20,name:'ÇALHANOĞLU',skin:'#cb9470',skinTex:'skin_mid',hair:'h4',hairCol:'#150f0b',beard:0.9,boot:'#f2f2f5',boot2:'#ff7a1a',look:1,k:[[-1.5,33,1.5],[0,33.6,2.6],[2.6,34.6,5.0],[3.9,35.5,6.5],[4.6,36.15,7.25],[5.1,36.5,6.95],[5.42,36.75,6.45],[6.4,37.3,5.6],[9,37.6,5.3]]},
+ S:{vr:'s',kit:'gk',num:1,name:'SOMMER',skin:'#d6a484',skinTex:'skin_light',hair:'h1',hairCol:'#8a6a42',hair2:'#6f5230',beard:0.15,eyeb:1,gloves:1,long:1,boot:'#fff',boot2:'#1a1a22',look:1,k:[[-1.5,50.6,1.7],[0,50.7,1.7],[4,51.1,1.35],[5.42,51.25,.75],[5.62,51.25,.6],[12,51.25,.6]]},
+ b1:{vr:'yamal',kit:'barca',num:7,name:'FERRAN',skin:'#cf9a76',skinTex:'skin_light',hair:'h4',hairCol:'#2a1b12',beard:0.3,boot:'#fff',look:1,k:[[-1.5,38,2],[0,39,2.6],[3,42.8,3.6],[5.42,44.2,4.4],[6.6,45.6,5.6],[8,45,11],[10,45.8,18],[13,47,28]]},
+ b2:{vr:'c',kit:'barca',num:20,name:'OLMO',skin:'#d3a07e',skinTex:'skin_light',hair:'h1',hairCol:'#553922',beard:0.4,boot:'#ff7a1a',look:1,k:[[-1.5,29,7],[0,30.5,7.4],[3,37,9.2],[4.4,40,10.2],[5.42,41.0,10.5],[7,41.6,10.6],[9,43.4,15.5],[11,46.0,24],[13,47,29]]},
+ b3:{vr:'b',kit:'barca',num:23,name:'KOUNDÉ',skin:'#4f3120',skinTex:'skin_dark',hair:'twist',hairCol:'#120d0a',boot:'#28d7e8',look:1,k:[[-1.5,6,27],[0,8,27],[2,15,30],[4,25,29.5],[5.42,31,27.5],[7,37,23],[9,44.5,22],[11,48,27.5],[13,49,31]]},
 };
 export const HZ=120,T0=-1.5,T1=13;const NT=Math.round((T1-T0)*HZ)+1;
 export const TAB={};export const PL={};
@@ -51,6 +51,7 @@ export function act(id,T){
   const i=Math.round(cl((T-T0)*HZ,8,NT-9)),t=TAB[id],ax=(t.vx[i+8]-t.vx[i-8])*HZ/16,az=(t.vz[i+8]-t.vz[i-8])*HZ/16;const f=[Math.sin(yaw),Math.cos(yaw)],r=[Math.cos(yaw),-Math.sin(yaw)];
   const af=cl((ax*f[0]+az*f[1])/14,-.4,.45),al=cl((ax*r[0]+az*r[1])/17,-.5,.5);
   if(wr>.02){const k=wr*sm(4.5,8,v);for(const s of['Left','Right']){const q=new Q().fromArray(p.q,B.BI[s+'UpLeg']*4),e=new THREE.Euler().setFromQuaternion(q,'YXZ');B.rotB(p,s+'UpLeg',e.x*.32*k,0,0)}B.rotB(p,'LowerBack',.12*k,0,0)}
+  if(wr>.02){const F=B.fk(p,vr);for(const[s,g]of[['Left',1],['Right',-1]]){const sh=F[B.BI[s+'Arm']],h=F[B.BI[s+'Hand']].clone();const my=sh.y-.30,mx=.15;const k=sm(-.06,.10,h.y-my)*wr,tx=Math.max(mx,g*h.x)*g;B.ik(p,vr,s+'Arm',s+'ForeArm',s+'Hand',new V(lp(h.x,tx,wr),lp(h.y,Math.min(h.y,my+.03),k),h.z),new V(g*.55,-.5,-1),1)}}
   let tilt=ex(af*.55*wm,0,-al*.62*wm);
   // look at the ball
   if(id!=='Y'&&c.look){const b=ball(T).p,ly=Math.atan2(b.x-x,b.z-z);let d=((ly-yaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;d=cl(d,-1.15,1.15);B.rotB(p,'Neck',.05,d*.4,0);B.rotB(p,'Head',.08,d*.45,0)}
@@ -67,24 +68,18 @@ export function act(id,T){
     const bx=Yp.x+.16,bz=Yp.z;B.ik(p,vr,'LeftArm','LeftForeArm','LeftHand',loc(bx,1.22,bz+.14),new V(.6,-1,0),k);B.ik(p,vr,'RightArm','RightForeArm','RightHand',loc(bx,1.12,bz-.18),new V(-.6,-1,0),k)}
   if(id==='T'&&T>.85&&T<2.2){const k=Math.sin(Math.PI*sm(.85,2.2,T));tilt.multiply(ex(.34*k,0,-.42*k));B.rotB(p,'LeftArm',-.7*k,0,.7*k);B.rotB(p,'RightArm',-.9*k,0,-.6*k)}
   if(id==='M'&&T>2.95&&T<4.1){const k=Math.sin(Math.PI*sm(2.95,4.1,T));B.rotB(p,'RightUpLeg',-.75*k,.0,-.5*k);B.rotB(p,'RightLeg',.35*k,0,0);tilt.multiply(ex(-.08*k,0,.30*k));B.rotB(p,'LeftArm',-.3*k,0,.9*k);B.rotB(p,'RightArm',.2*k,0,-.8*k);p.r[1]-=.16*k}
-  if(id==='L'&&T>4.42){const k=sm(4.42,4.78,T),sp=B.newPose(),H=B.DATA[vr].bones[0].h[1];sp.r=[0,.30,0];
-    B.rotB(sp,'LowerBack',-.30,0,0);B.rotB(sp,'Spine',.42,0,0);B.rotB(sp,'Neck',.35,0,0);B.rotB(sp,'Head',.2,0,0);
-    // tilt back: whole body leaned, legs forward
-    B.rotB(sp,'RightUpLeg',-1.18,0,-.12);B.rotB(sp,'RightLeg',.10,0,0);B.rotB(sp,'LeftUpLeg',-1.15,.5,.55);B.rotB(sp,'LeftLeg',1.75,0,0);B.rotB(sp,'LeftArm',.7,0,.35);B.rotB(sp,'LeftForeArm',-.2,0,0);B.rotB(sp,'RightArm',-.5,0,-1.0);
-    p=B.mix(p,sp,k);const Yp=at('Y',4.86),sy=Math.atan2(Yp.x-38.7,Yp.z-11.1);yaw=angl(yaw,sy+.1,k);tilt.slerp(ex(-.52,0,.16),k);o.y=lp(0,-.10,k)}
-  if(id==='D'&&T>5.12&&T<7){const k=sm(5.12,5.42,T)*(1-sm(6.0,6.9,T));B.rotB(p,'RightUpLeg',-.35*k,0,-1.05*k);B.rotB(p,'RightLeg',.05*k,0,0);B.rotB(p,'LeftUpLeg',.1*k,0,.12*k);B.rotB(p,'LeftArm',0,0,1.0*k);B.rotB(p,'RightArm',.3*k,0,-.7*k);tilt.multiply(ex(-.12*k,0,.42*k));p.r[1]-=.10*k}
+  // nobody goes to ground: Çalhanoğlu sets, leans the wrong way; Dimarco/Acerbi/Bastoni arrive upright, a step late
+  if(id==='G'&&T>4.2&&T<7){const k=sm(4.2,4.6,T)*(1-sm(6.2,6.9,T)),w=Math.sin(Math.PI*sm(4.7,5.9,T));B.rotB(p,'Spine',.16*k,0,0);B.rotB(p,'LeftArm',.35*k,0,.35*k);B.rotB(p,'RightArm',.35*k,0,-.35*k);p.r[1]-=.10*k;tilt.multiply(ex(.02*w,0,-.17*w))}
+  if((id==='L'||id==='D'||id==='E')&&T>4.9&&T<7.4){const k=sm(4.95,5.35,T)*(1-sm(6.5,7.3,T));B.rotB(p,'LeftArm',.45*k,0,-.25*k);B.rotB(p,'RightArm',.45*k,0,.25*k);B.rotB(p,'Spine',.10*k,0,0);B.rotB(p,'Head',0,.0,0)}
   if(false){const k=1-sm(5.42,5.58,T);B.ik(p,vr,'LeftArm','LeftForeArm','LeftHand',new V(.21,1.38+.02*Math.sin(T*40),.66),new V(.8,-1,0),k);B.ik(p,vr,'RightArm','RightForeArm','RightHand',new V(-.21,1.36,.66),new V(-.8,-1,0),k)}
   if(id==='S'){const d=T-5.60;yaw=angl(yaw,-Math.PI/2,sm(5.45,5.62,T));
-    if(d>-.18){const k=sm(-.18,.18,d),fl=cl(d/.78),up=B.newPose();const H=B.DATA[vr].bones[0].h[1];
-      const crouch=B.stance(vr,{crouch:1.35,wide:.3,arms:.9,fwd:.5});
-      B.rotB(up,'LeftArm',-2.2,0,1.9);B.rotB(up,'RightArm',-2.35,0,-2.0);B.rotB(up,'LeftForeArm',.25,0,-.1);B.rotB(up,'RightForeArm',.25,0,.1);B.rotB(up,'RightUpLeg',-.95,0,-.1);B.rotB(up,'RightLeg',1.25,0,0);B.rotB(up,'LeftUpLeg',.25,0,.35);B.rotB(up,'LeftLeg',.35,0,0);B.rotB(up,'Neck',-.25,0,0);B.rotB(up,'Spine',-.18,0,0);
-      up.r=[0,H,0];for(const[s,g]of[['Left',1],['Right',-1]])B.ik(up,vr,s+'Arm',s+'ForeArm',s+'Hand',new V(g*.13,H+1.32,.16),new V(g,0,.4),1);const e=sm(-.02,.26,d);p=B.mix(B.mix(p,crouch,sm(-.18,0,d)),up,e);
-      // topple to his right (world -z), launched
-      const land=sm(.62,1.0,d);const an=lp(0,1.36,sm(0,.36,d));tilt.slerp(ex(0,0,an),sm(-.05,.1,d));
-      z=lp(z,z-1.22,sm(0,.62,d));o.y=lp(0,1.02*Math.sin(Math.PI*cl(sm(0,1,cl(d/.95))))*.95,1)+lp(0,.16,sm(.2,.5,d))*(1)-0;o.y=Math.max(o.y,.18*sm(.2,.6,d))}}
+    if(d>-.18){const k=sm(-.14,.30,d)*(1-.55*sm(.95,1.7,d)),H=B.DATA[vr].bones[0].h[1];const q=B.stance(vr,{crouch:.9,wide:.34,arms:.8,fwd:.25});
+      B.rotB(q,'RightUpLeg',-.12,0,-.30);B.rotB(q,'RightLeg',.25,0,0);
+      B.ik(q,vr,'RightArm','RightForeArm','RightHand',new V(-.52,H+.86,.16),new V(-1,-.2,.2),1);B.ik(q,vr,'LeftArm','LeftForeArm','LeftHand',new V(.30,H+.42,.34),new V(1,-.6,0),.8);B.rotB(q,'Neck',-.16,-.22,0);B.rotB(q,'Head',-.10,-.2,0);
+      p=B.mix(p,q,k);tilt.slerp(ex(0,0,.36),k);z-=.95*sm(-.05,.60,d)}}
   o.tilt=tilt;
   // grounding: lowest foot touches turf
-  if(!(id==='S'&&T>5.6)&&!(id==='L'&&T>4.78)){const F=B.fk(p,vr);let lo=9;for(const s of['Left','Right']){const h=B.tip(p,vr,s+'Foot').applyQuaternion(tilt).y,k=F[B.BI[s+'Foot']].clone().applyQuaternion(tilt).y-.055;lo=Math.min(lo,h,k)}const air=wr*wm*.05*Math.max(0,Math.sin(a.ph*Math.PI*4));p.r[1]-=((lo-.018)-air)*(id==='L'?1-sm(4.42,4.78,T):1)}
+  {const F=B.fk(p,vr);let lo=9;for(const s of['Left','Right']){const h=B.tip(p,vr,s+'Foot').applyQuaternion(tilt).y,k=F[B.BI[s+'Foot']].clone().applyQuaternion(tilt).y-.055;lo=Math.min(lo,h,k)}const air=wr*wm*.05*Math.max(0,Math.sin(a.ph*Math.PI*4));p.r[1]-=((lo-.018)-air)}
   return{p,x,z,yaw,o}
 }
 export function ball(T){const V3=(x,y,z)=>new V(x,y,z);

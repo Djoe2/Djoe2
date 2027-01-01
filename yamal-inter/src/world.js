@@ -62,9 +62,9 @@ export function buildWorld(scene){
   return{setLed,beam,lg,blades}
 }
 export function buildBall(scene){
-  const m=new THREE.MeshToonMaterial({color:'#fff'});m.onBeforeCompile=s=>{s.vertexShader='varying vec3 vR;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvR=normalize(position);');
+  const m=new THREE.MeshStandardMaterial({color:'#fff',roughness:.38});m.onBeforeCompile=s=>{s.vertexShader='varying vec3 vR;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvR=normalize(position);');
     const ph=1.618034,d=[];for(const a of[-1,1])for(const b of[-1,1]){d.push([0,a,b*ph],[a,b*ph,0],[b*ph,0,a])}
-    s.fragmentShader='varying vec3 vR;\n'+s.fragmentShader.replace('#include <color_fragment>',`vec3 c=vec3(.97);vec3 D[12];${d.map((v,i)=>{const l=Math.hypot(...v);return`D[${i}]=vec3(${v.map(x=>(x/l).toFixed(5)).join(',')});`}).join('')}
+    s.fragmentShader='varying vec3 vR;\n'+s.fragmentShader.replace('#include <color_fragment>',`vec3 c=vec3(.80);vec3 D[12];${d.map((v,i)=>{const l=Math.hypot(...v);return`D[${i}]=vec3(${v.map(x=>(x/l).toFixed(5)).join(',')});`}).join('')}
      float best=-1.;vec3 bd=D[0];for(int i=0;i<12;i++){float k=dot(vR,D[i]);if(k>best){best=k;bd=D[i];}}
      vec3 up=abs(bd.y)>.9?vec3(1.,0.,0.):vec3(0.,1.,0.);vec3 t=normalize(cross(bd,up)),b=cross(bd,t);vec2 q=vec2(dot(vR,t),dot(vR,b));float a=atan(q.y,q.x),r=length(q);float st=.20+.13*cos(a*5.);
      if(r<st)c=vec3(.05,.10,.36); else if(r<st+.035)c=vec3(.96,.25,.42); diffuseColor.rgb=c;`)};

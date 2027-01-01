@@ -2,7 +2,7 @@
 
 | Asset | Source | Licence |
 |---|---|---|
-| Player bodies | MakeHuman base mesh via MPFB, kits and hair made for this project | CC0 |
+| Player bodies, skin, eyes, brows, short hair, clothing base | MakeHuman base mesh and system assets via MPFB; faces reshaped, shirts cloth-simulated, kits recoloured and curls made for this project | CC0 |
 | Running and kicking motion | CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), BVH conversions | Free to use |
 | Fonts | Anton, Barlow Condensed, Libre Baskerville | SIL OFL 1.1 |
 | Renderer | three.js | MIT |
@@ -14,9 +14,17 @@ No broadcast footage, club crests, sponsor logos or competition marks are used. 
 
 ## Match facts
 Barcelona 3-3 Inter, Champions League semi-final first leg, 30 April 2025. Yamal, 17, made it 1-2 in the 24th minute, off the far post.
-Sources: France 24, AFP via Prothom Alo, beIN Sports, ESPN.
 
-The six-second length, distances and defender positions are a dramatised reconstruction, not tracking data.
+| Claim in the reel | Basis |
+|---|---|
+| He beats Thuram, then Mkhitaryan, and cuts inside | AFP / France 24; EFE ("una duda de Mkhitaryan") |
+| Four Inter players around him | Semana ("marcado por cuatro hombres de Inter"); EFE adds two who did not get across in time |
+| Calhanoglu (20) nearest at the strike; 32 and 15 close by; nobody on the ground | Public preview frames of the goal on YouTube (LMu9x6HsSQc, rLg_xkttk5U) |
+| Inside the box, curled, in off the far post | ESPN match report; AFP / France 24 |
+| Youngest Champions League semi-final scorer at the time | ESPN, France 24, beIN Sports |
+
+Reports differ on one point: ESPN Deportes names Barella, not Mkhitaryan, as a player he dribbled past.
+The six-second length, distances, Sommer's exact movement and the precise defender positions are a dramatised reconstruction, not tracking data.
 
 ## Rebuild
 ```
