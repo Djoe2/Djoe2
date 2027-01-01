@@ -1,7 +1,7 @@
 import * as THREE from 'three';import * as B from './body.js';import * as W from './world.js';import * as S from './sim.js';
 const {cl,sm,lp,pos,act,ball,TC,TG,PL,CAST,POST}=S;const V=THREE.Vector3;
 await B.loadAll();const CAP=await(await fetch('/assets/captions.json')).json();
-// real goal footage: frames made by tools/goalclip.sh from the user's own clip. Without them every slot plays in 3D.
+// real goal footage, under 3 s on screen in total (open .92, kick .92, net .95): frames made by tools/goalclip.sh from the user's own clip. Without them every slot plays in 3D.
 const CL={};{const man=await fetch('/assets/goal/n.json').then(r=>r.ok?r.json():{}).catch(()=>({}));await Promise.all(Object.entries(man).map(async([n,c])=>{CL[n]=await Promise.all([...Array(c)].map((_,i)=>new Promise((r,x)=>{const a=new Image();a.onload=()=>r(a);a.onerror=()=>x(new Error('missing goal frame '+n+i));a.src=`/assets/goal/${n}_${String(i).padStart(2,'0')}.jpg`})))}))}
 const has=n=>!!CL[n]?.length;
 const RW=1080,RH=1920,Qp=new URLSearchParams(location.search),SC=+(Qp.get('s')||1);const w=Math.round(RW*SC),h=Math.round(RH*SC);
@@ -148,7 +148,7 @@ const re=(k,rate=1,off=0)=>t=>O[k](off+t*rate);
 // ---------- version 6 timeline ----------
 const SH=[
 /* real boots, then the same run in 3D */[0,1.95,t=>{const T=3.86+t*.50;return{T,c(){const Y=Yp(T),d=dirV(T),s=v3(-d.z,0,d.x),k=has('open')?eio((t-.75)/1.2):.50+.50*eio(t/1.95);setCam(Y.clone().addScaledVector(d,-1.55-1.5*k).addScaledVector(s,.10+.55*k).setY(.50+.95*k),Y.clone().addScaledVector(d,1.5).setY(.52+1.18*k),62,.03-.05*k);st.timer=false;st.mb=3;st.shake=.008;st.hide=['M','T'];
-   if(t<1.02)st.clip.push({n:'open',f:t*30,k:cl((t-.62)/.40),out:1,z:1.04+.05*t});if(t<=.62&&st.clip[0])st.clip[0].k=1;
+   if(t<.92)st.clip.push({n:'open',f:t*30,k:cl((t-.62)/.30),out:1,z:1.04+.05*t});if(t<=.62&&st.clip[0])st.clip[0].k=1;
    hud(()=>{stat('17','','YEARS, 291 DAYS',540,400,t-.60,YEL,250)})}}},1.7],
 /* three men */[1.95,3.95,t=>{const T=4.42+t*.10;return{T,c(){const Y=Yp(T),k=eio(t/2);const a=-.5+.55*t;setCam(v3(34.2+1.6*k,7.2-1.5*k,26.2-2.2*k),v3(36.4,.9,11.4),61-3*k,-.04+.04*t);st.timer=false;ringAt(9,Y,.95,YEL);const ids=['M','E','G'];ids.forEach((id,i)=>{if(t>.35+i*.28)ringAt(i,pos(id,T),1.05*back((t-.35-i*.28)/.2),RED)});if(t>.3)line(Y,pos('G',T),RED,.14,eo((t-.9)/.3),.8);if(t>.3){line(Y,pos('M',T),RED,.14,eo((t-.35)/.3),.8);line(Y,pos('E',T),RED,.14,eo((t-.62)/.3),.8)}
    hud(()=>pop('3 MEN',540,560,230,t-.80,{c:RED}));who(ids,t-.35,.2,620)}}}],
@@ -180,12 +180,11 @@ const SH=[
 /* through the bodies, in silence */[38.5,39.55,t=>{const o=O.U(t*.9),c=o.c;o.c=()=>{c();st.hud=[];st.timer=false};return o}],
 [39.55,40.4,t=>{const o=O.V(t),c=o.c;o.c=()=>{c();st.hud=[];st.timer=false};return o}],
 [40.4,41.75,t=>{const o=O.X(t<.30?t:.30+(t-.30)*.8),c=o.c;o.c=()=>{c();st.hud=[];if(t>.3&&t<.37)st.star=[...proj(POST).slice(0,2),260,'#e8112d'];hud(()=>pop('FAR POST',540,560,210,t-.62,{c:YEL}))};return o}],
-/* net: ours, then a real one, then ours */[41.75,42.55,t=>{const o=O.Z(t),c=o.c;o.c=()=>{c();if(t>.45)st.clip.push({n:'net',f:8+(t-.45)*30,k:cl((t-.45)/.35)})};return o}],
-[42.55,43.05,t=>{if(!has('net'))return O.Z(.8+t);return{T:6.72,c(){st.timer=false;setCam(v3(56,1.2,-3.3),v3(50,1.2,-.5),64,0);st.clip.push({n:'net',f:18+t*30,z:1+.08*t})}}}],
-[43.05,44.45,t=>{const o=O.AA(.1+t*1.0),c=o.c;o.c=()=>{c();if(t<.34)st.clip.push({n:'net',f:33,k:cl(t/.34),out:1,z:1.04})};return o},1.7],
+/* net: ours, then a real one, then ours */[41.75,42.55,t=>{const o=O.Z(t),c=o.c;o.c=()=>{c();if(t>.55)st.clip.push({n:'net',f:(t-.55)*30,k:cl((t-.55)/.25)})};return o}],
+[42.55,43.05,t=>{if(!has('net'))return O.Z(.8+t);return{T:6.72,c(){st.timer=false;setCam(v3(56,1.2,-3.3),v3(50,1.2,-.5),64,0);st.clip.push({n:'net',f:7+t*30,z:1+.08*t})}}}],
+[43.05,44.45,t=>{const o=O.AA(.1+t*1.0),c=o.c;o.c=()=>{c();if(t<.20)st.clip.push({n:'net',f:22+t*30,k:cl(t/.20),out:1,z:1.04})};return o},1.7],
 /* his own words */[44.45,48.6,t=>{const T=8.15+t*.34;return{T,c(){const Y=Yp(T),d=dirV(T),s=v3(-d.z,0,d.x),a=-.85+t*.40,r=3.25-.16*t;setCam(Y.clone().addScaledVector(d,Math.cos(a)*r).addScaledVector(s,Math.sin(a)*r).setY(.66+.08*t),Y.clone().setY(1.28),60,.05-.02*t);st.hype=1;st.led='2';st.timer=false;st.conf=t+2;st.cap=t<1.05;st.hide=['b1','b2','b3','D','F'];
-   hud(()=>{if(t>3.92&&has('open'))return;const w=[['“WE HAD TO PUT',1.26,112,'#fff',1330],['THREE PLAYERS',2.12,158,YEL,1470],['ON HIM…”',2.92,130,'#fff',1590]];const g=cx.createLinearGradient(0,1080,0,1920);g.addColorStop(0,'rgba(4,7,22,0)');g.addColorStop(.35,`rgba(4,7,22,${.8*sm(1.0,1.3,t)})`);g.addColorStop(1,`rgba(4,7,22,${.9*sm(1.0,1.3,t)})`);cx.fillStyle=g;cx.fillRect(0,1080,RW,840);for(const[s,a,z,c,y]of w)pop(s,540,y,z,t-a,{c});txt('SIMONE INZAGHI, INTER COACH  ·  beIN SPORTS, 2025',540,1225,38,{f:'BarlowB',sp:1,al:sm(1.1,1.35,t),c:'#ffe28a'})});
-   if(t>3.78)st.clip.push({n:'open',f:(t-3.78)*30,k:cl((t-3.78)/.33),z:1.04})}}},1.7],
+   hud(()=>{const w=[['“WE HAD TO PUT',1.26,112,'#fff',1330],['THREE PLAYERS',2.12,158,YEL,1470],['ON HIM…”',2.92,130,'#fff',1590]];const g=cx.createLinearGradient(0,1080,0,1920);g.addColorStop(0,'rgba(4,7,22,0)');g.addColorStop(.35,`rgba(4,7,22,${.8*sm(1.0,1.3,t)})`);g.addColorStop(1,`rgba(4,7,22,${.9*sm(1.0,1.3,t)})`);cx.fillStyle=g;cx.fillRect(0,1080,RW,840);for(const[s,a,z,c,y]of w)pop(s,540,y,z,t-a,{c});txt('SIMONE INZAGHI, INTER COACH  ·  beIN SPORTS, 2025',540,1225,38,{f:'BarlowB',sp:1,al:sm(1.1,1.35,t),c:'#ffe28a'})});}}},1.7],
 ];
 export const DUR=48.6;
 const TOUCH=new Set([4,5,6,7,8,9,10,11,12,13,14]);
