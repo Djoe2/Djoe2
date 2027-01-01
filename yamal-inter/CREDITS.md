@@ -7,7 +7,7 @@
 | Fonts | Anton, Barlow Condensed, Libre Baskerville | SIL OFL 1.1 |
 | Renderer | three.js | MIT |
 | Voice | ElevenLabs, "Russell - Dramatic British TV" | ElevenLabs account terms |
-| Real footage inserts (boots dribbling, penalty strike, goal net) | Mixkit: [43484](https://mixkit.co/free-stock-video/player-dribbling-in-a-one-on-one-in-a-soccer-43484/), [43494](https://mixkit.co/free-stock-video/close-shot-of-a-soccer-player-shooting-a-penalty-43494/), [43495](https://mixkit.co/free-stock-video/penalty-kick-seen-from-behind-the-goal-nets-43495/). Fetched by `tools/clips.sh`, labelled STOCK FOOTAGE on screen | [Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree) |
+| Real goal footage (optional) | Not included. `tools/goalclip.sh` cuts a clip supplied by the channel owner into the opening, strike and net slots; clip and frames are never committed | Rights rest with UEFA and its broadcasters; the channel owner decides whether to use it |
 | Shirt folds | Simulated cloth, `tools/drape_kits.py` (Blender) | Original |
 | Music, crowd and sound effects | Synthesised in `tools/mix.py` | Original |
 | Stadium, pitch, ball, goal, graphics | Made in code for this project | Original |

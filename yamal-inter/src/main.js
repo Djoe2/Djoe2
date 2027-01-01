@@ -1,7 +1,9 @@
 import * as THREE from 'three';import * as B from './body.js';import * as W from './world.js';import * as S from './sim.js';
 const {cl,sm,lp,pos,act,ball,TC,TG,PL,CAST,POST}=S;const V=THREE.Vector3;
 await B.loadAll();const CAP=await(await fetch('/assets/captions.json')).json();
-const CL={};await Promise.all([['run',42],['kick',26],['net',34]].map(async([n,c])=>{CL[n]=await Promise.all([...Array(c)].map((_,i)=>new Promise(r=>{const a=new Image();a.onload=()=>r(a);a.onerror=()=>r(null);a.src=`/assets/clips/${n}_${String(i).padStart(2,'0')}.jpg`})))}));
+// real goal footage: frames made by tools/goalclip.sh from the user's own clip. Without them every slot plays in 3D.
+const CL={};{const man=await fetch('/assets/goal/n.json').then(r=>r.ok?r.json():{}).catch(()=>({}));await Promise.all(Object.entries(man).map(async([n,c])=>{CL[n]=await Promise.all([...Array(c)].map((_,i)=>new Promise((r,x)=>{const a=new Image();a.onload=()=>r(a);a.onerror=()=>x(new Error('missing goal frame '+n+i));a.src=`/assets/goal/${n}_${String(i).padStart(2,'0')}.jpg`})))}))}
+const has=n=>!!CL[n]?.length;
 const RW=1080,RH=1920,Qp=new URLSearchParams(location.search),SC=+(Qp.get('s')||1);const w=Math.round(RW*SC),h=Math.round(RH*SC);
 const gl=document.createElement('canvas'),out=document.getElementById('c');out.width=RW;out.height=RH;const cx=out.getContext('2d');
 const R=new THREE.WebGLRenderer({canvas:gl,antialias:false,preserveDrawingBuffer:true});R.setSize(w,h,false);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.NoToneMapping;R.outputColorSpace=THREE.LinearSRGBColorSpace;
@@ -138,15 +140,15 @@ function clips(){for(const q of st.clip){const im=CL[q.n]?.[Math.max(0,Math.min(
     mc.globalCompositeOperation='source-over';mc.clearRect(0,0,RW,RH);if(inv){body(mc);mc.globalCompositeOperation='destination-out';mc.fillStyle='#000';strokes(mc,kk,1)}else{mc.fillStyle='#000';strokes(mc,kk,1);mc.globalCompositeOperation='source-in';body(mc)}
     mc.globalCompositeOperation='source-over';cx.drawImage(MC,0,0);
     const a=Math.sin(Math.PI*cl(kk));cx.save();cx.globalAlpha=Math.min(1,a*2.2);for(const[col,o,g]of[['#ffd21f',0,.16],['#2fe37a',1,.13],['#fff7d0',2,.07]]){cx.fillStyle=col;cx.shadowColor=col;cx.shadowBlur=14;strokes(cx,Math.min(1,kk+.05),g*1.25,i=>i%6===o*2+(i%2?0:0),900)}cx.restore()}
-  if(k>=.5&&!q.ink){const g=cx.createRadialGradient(540,960,520,540,960,1180);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.6)');cx.fillStyle=g;cx.fillRect(0,0,RW,RH);txt('STOCK FOOTAGE',1040,232,30,{f:'BarlowB',a:'right',sp:3,al:.62})}}
+  if(k>=.5&&!q.ink){const g=cx.createRadialGradient(540,960,520,540,960,1180);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.6)');cx.fillStyle=g;cx.fillRect(0,0,RW,RH)}}
   if(st.star){const[x,y,r,c]=st.star;cx.save();cx.translate(x,y);cx.fillStyle=c;cx.beginPath();const n=18;for(let i=0;i<n*2;i++){const a=i/n*Math.PI,q=i%2?r*.42:r*(.75+.6*sdr(i+r));cx[i?'lineTo':'moveTo'](Math.cos(a)*q,Math.sin(a)*q)}cx.fill();cx.fillStyle='#fff';cx.beginPath();for(let i=0;i<n*2;i++){const a=i/n*Math.PI+.1,q=i%2?r*.18:r*(.36+.2*sdr(i+3));cx[i?'lineTo':'moveTo'](Math.cos(a)*q,Math.sin(a)*q)}cx.fill();cx.restore()}}
 // speed lines drawn over an inked frame
 const burst=(x,y,col,sd)=>hud(()=>{cx.save();cx.translate(x,y);cx.fillStyle=col;for(let i=0;i<70;i++){const a=i/70*6.283+.05*sdr(i+sd),r=430+360*sdr(i*3+sd),w=.006+.016*sdr(i*7+sd);cx.beginPath();cx.moveTo(Math.cos(a)*r,Math.sin(a)*r);cx.lineTo(Math.cos(a-w)*2300,Math.sin(a-w)*2300);cx.lineTo(Math.cos(a+w)*2300,Math.sin(a+w)*2300);cx.fill()}cx.restore()});
 const re=(k,rate=1,off=0)=>t=>O[k](off+t*rate);
 // ---------- version 6 timeline ----------
 const SH=[
-/* real boots, then the same run in 3D */[0,1.95,t=>{const T=3.86+t*.50;return{T,c(){const Y=Yp(T),d=dirV(T),s=v3(-d.z,0,d.x),k=eio((t-.75)/1.2);setCam(Y.clone().addScaledVector(d,-1.55-1.5*k).addScaledVector(s,.10+.55*k).setY(.50+.95*k),Y.clone().addScaledVector(d,1.5).setY(.52+1.18*k),62,.03-.05*k);st.timer=false;st.mb=3;st.shake=.008;st.hide=['M','T'];
-   if(t<1.02)st.clip.push({n:'run',f:12+t*30,k:cl((t-.62)/.40),out:1,z:1.04+.05*t});if(t<=.62&&st.clip[0])st.clip[0].k=1;
+/* real boots, then the same run in 3D */[0,1.95,t=>{const T=3.86+t*.50;return{T,c(){const Y=Yp(T),d=dirV(T),s=v3(-d.z,0,d.x),k=has('open')?eio((t-.75)/1.2):.50+.50*eio(t/1.95);setCam(Y.clone().addScaledVector(d,-1.55-1.5*k).addScaledVector(s,.10+.55*k).setY(.50+.95*k),Y.clone().addScaledVector(d,1.5).setY(.52+1.18*k),62,.03-.05*k);st.timer=false;st.mb=3;st.shake=.008;st.hide=['M','T'];
+   if(t<1.02)st.clip.push({n:'open',f:t*30,k:cl((t-.62)/.40),out:1,z:1.04+.05*t});if(t<=.62&&st.clip[0])st.clip[0].k=1;
    hud(()=>{stat('17','','YEARS, 291 DAYS',540,400,t-.60,YEL,250)})}}},1.7],
 /* three men */[1.95,3.95,t=>{const T=4.42+t*.10;return{T,c(){const Y=Yp(T),k=eio(t/2);const a=-.5+.55*t;setCam(v3(34.2+1.6*k,7.2-1.5*k,26.2-2.2*k),v3(36.4,.9,11.4),61-3*k,-.04+.04*t);st.timer=false;ringAt(9,Y,.95,YEL);const ids=['M','E','G'];ids.forEach((id,i)=>{if(t>.35+i*.28)ringAt(i,pos(id,T),1.05*back((t-.35-i*.28)/.2),RED)});if(t>.3)line(Y,pos('G',T),RED,.14,eo((t-.9)/.3),.8);if(t>.3){line(Y,pos('M',T),RED,.14,eo((t-.35)/.3),.8);line(Y,pos('E',T),RED,.14,eo((t-.62)/.3),.8)}
    hud(()=>pop('3 MEN',540,560,230,t-.80,{c:RED}));who(ids,t-.35,.2,620)}}}],
@@ -168,9 +170,10 @@ const SH=[
 /* bodies */[31.15,33.35,t=>{const T=5.33+t*.012;return{T,c(){const k=eio(t/2.2);setCam(v3(50.4-.6*k,7.8-1.4*k,-.8+.8*k),v3(40.2,.2,7.9),58-4*k,-.03+.05*k);st.timer=false;st.bp=eo((t-.02)/.4);st.dof=[20,0];const ids=['G','E','L','D','F'];ids.forEach((id,i)=>{if(t>.28+i*.17)ringAt(i,pos(id,T),1.1*back((t-.28-i*.17)/.2),RED)});ringAt(9,Yp(T),.95,YEL);const b=S.BALL0;st.zn.push([[[b.x,b.z],[52.3,1.6],[52.3,-1.9]],RED,.8*eo((t-.6)/.5)]);who(ids,t-.35,.3,700);hud(()=>{pop('FULL OF',540,500,150,t-.28,{c:'#fff'});pop('BODIES',540,660,220,t-.78,{c:RED})})}}}],
 /* no gap */[33.35,35.3,t=>{const T=5.345+t*.008;return{T,c(){const k=eio(t/1.95);st.timer=false;st.hide=['S'];setCam(v3(55.6-.4*k,2.3-.5*k,2.6-1.2*k),v3(40,1.0,6.3),50-8*k,.03-.05*k);st.dof=[17,3];ringAt(0,Yp(T),.95,YEL);st.post.sat=lp(1,.55,k);hud(()=>pop('NO GAP',540,720,290,t-.62,{c:RED,st:14}))}}}],
 /* look again: his eye, then silence */[35.3,37.0,t=>{const o=O.S(Math.min(.84,t*.50));const c=o.c;o.c=()=>{c();st.timer=false;st.close=1;if(t>1.46)st.clip.push({n:'kick',f:8,k:cl((t-1.46)/.26),z:1.0})};return o}],
-/* the real strike */[37.0,37.5334,t=>{return{T:5.36,c(){st.timer=false;setCam(v3(38.5,.3,7.5),v3(37.5,.3,8.7),54,0);st.clip.push({n:'kick',f:9+t*30,z:1.0+.10*t,cx:.5,cy:.85})}}}],
+/* the real strike */[37.0,37.5334,t=>{return{T:5.29+t*.24,c(){const b=S.BALL0,k=t/.5334;st.timer=false;st.hide=['G','M','T'];setCam(v3(b.x+1.75-.25*k,.34-.05*k,b.z-1.75+.25*k),v3(b.x-.25,.62-.2*k,b.z+.1).lerp(Yp(5.29+t*.24).setY(.95),.55-.15*k),60,-.05-.07*k);st.clip.push({n:'kick',f:9+t*30,z:1.0+.10*t,cx:.5,cy:.85})}}}],
 /* comic frames, then the 3D strike */[37.5334,38.50,t=>{const f=Math.round(t*30);const u=Math.max(0,t-.2);return{T:f<6?5.421:5.43+u*.10,c(){const b=S.BALL0;st.timer=false;st.hide=['G','M','T'];setCam(v3(b.x+.95+.35*u,.26,b.z-1.15),v3(b.x-.05+1.0*u,.33,b.z+.06-.9*u),54,-.12);const q=proj(b);PU.ctr.value.set(q[0]/RW,1-q[1]/RH);
-   if(f<2){st.clip.push({n:'kick',f:23,ink:1,z:1.07,cy:.85});st.star=[560,1420,330,'#e8112d'];burst(560,1420,f?'#000':'#fff',f*9)}
+   if(f<4&&!has('kick')){st.post.inv=f<2?1:2;st.star=f<2?[q[0],q[1],330,'#e8112d']:null}
+   else if(f<2){st.clip.push({n:'kick',f:23,ink:1,z:1.07,cy:.85});st.star=[560,1420,330,'#e8112d'];burst(560,1420,f?'#000':'#fff',f*9)}
    else if(f<4){st.clip.push({n:'kick',f:23,ink:2,z:1.14,cy:.85});burst(560,1420,'#0a0a0a',f*9)}
    else if(f<6){st.post.inv=f<5?2:1;st.star=f<5?[q[0],q[1],300,'#e8112d']:null}
    else{st.post.rad=.45*(1-u/.35);st.post.flash=.3*cl(1-u/.08);st.shake=.05*Math.exp(-u*6);st.dirt=[b.clone().setY(0),.05+u,2.2];st.mb=1}}}}],
@@ -178,11 +181,11 @@ const SH=[
 [39.55,40.4,t=>{const o=O.V(t),c=o.c;o.c=()=>{c();st.hud=[];st.timer=false};return o}],
 [40.4,41.75,t=>{const o=O.X(t<.30?t:.30+(t-.30)*.8),c=o.c;o.c=()=>{c();st.hud=[];if(t>.3&&t<.37)st.star=[...proj(POST).slice(0,2),260,'#e8112d'];hud(()=>pop('FAR POST',540,560,210,t-.62,{c:YEL}))};return o}],
 /* net: ours, then a real one, then ours */[41.75,42.55,t=>{const o=O.Z(t),c=o.c;o.c=()=>{c();if(t>.45)st.clip.push({n:'net',f:8+(t-.45)*30,k:cl((t-.45)/.35)})};return o}],
-[42.55,43.05,t=>{return{T:6.72,c(){st.timer=false;setCam(v3(56,1.2,-3.3),v3(50,1.2,-.5),64,0);st.clip.push({n:'net',f:18+t*30,z:1+.08*t})}}}],
+[42.55,43.05,t=>{if(!has('net'))return O.Z(.8+t);return{T:6.72,c(){st.timer=false;setCam(v3(56,1.2,-3.3),v3(50,1.2,-.5),64,0);st.clip.push({n:'net',f:18+t*30,z:1+.08*t})}}}],
 [43.05,44.45,t=>{const o=O.AA(.1+t*1.0),c=o.c;o.c=()=>{c();if(t<.34)st.clip.push({n:'net',f:33,k:cl(t/.34),out:1,z:1.04})};return o},1.7],
 /* his own words */[44.45,48.6,t=>{const T=8.15+t*.34;return{T,c(){const Y=Yp(T),d=dirV(T),s=v3(-d.z,0,d.x),a=-.85+t*.40,r=3.25-.16*t;setCam(Y.clone().addScaledVector(d,Math.cos(a)*r).addScaledVector(s,Math.sin(a)*r).setY(.66+.08*t),Y.clone().setY(1.28),60,.05-.02*t);st.hype=1;st.led='2';st.timer=false;st.conf=t+2;st.cap=t<1.05;st.hide=['b1','b2','b3','D','F'];
-   hud(()=>{if(t>3.92)return;const w=[['“WE HAD TO PUT',1.26,112,'#fff',1330],['THREE PLAYERS',2.12,158,YEL,1470],['ON HIM…”',2.92,130,'#fff',1590]];const g=cx.createLinearGradient(0,1080,0,1920);g.addColorStop(0,'rgba(4,7,22,0)');g.addColorStop(.35,`rgba(4,7,22,${.8*sm(1.0,1.3,t)})`);g.addColorStop(1,`rgba(4,7,22,${.9*sm(1.0,1.3,t)})`);cx.fillStyle=g;cx.fillRect(0,1080,RW,840);for(const[s,a,z,c,y]of w)pop(s,540,y,z,t-a,{c});txt('SIMONE INZAGHI, INTER COACH  ·  beIN SPORTS, 2025',540,1225,38,{f:'BarlowB',sp:1,al:sm(1.1,1.35,t),c:'#ffe28a'})});
-   if(t>3.78)st.clip.push({n:'run',f:(t-3.78)*30,k:cl((t-3.78)/.33),z:1.04})}}},1.7],
+   hud(()=>{if(t>3.92&&has('open'))return;const w=[['“WE HAD TO PUT',1.26,112,'#fff',1330],['THREE PLAYERS',2.12,158,YEL,1470],['ON HIM…”',2.92,130,'#fff',1590]];const g=cx.createLinearGradient(0,1080,0,1920);g.addColorStop(0,'rgba(4,7,22,0)');g.addColorStop(.35,`rgba(4,7,22,${.8*sm(1.0,1.3,t)})`);g.addColorStop(1,`rgba(4,7,22,${.9*sm(1.0,1.3,t)})`);cx.fillStyle=g;cx.fillRect(0,1080,RW,840);for(const[s,a,z,c,y]of w)pop(s,540,y,z,t-a,{c});txt('SIMONE INZAGHI, INTER COACH  ·  beIN SPORTS, 2025',540,1225,38,{f:'BarlowB',sp:1,al:sm(1.1,1.35,t),c:'#ffe28a'})});
+   if(t>3.78)st.clip.push({n:'open',f:(t-3.78)*30,k:cl((t-3.78)/.33),z:1.04})}}},1.7],
 ];
 export const DUR=48.6;
 const TOUCH=new Set([4,5,6,7,8,9,10,11,12,13,14]);
@@ -243,7 +246,7 @@ window.DUR=DUR;window.frame=(f,fps=30)=>{const t=f/fps;setup(t);const n=st.mb>1?
   for(let i=0;i<n;i++){if(n>1)setup(Math.max(0,Math.min(DUR-1e-3,(()=>{const s=SH[st.id];return Math.min(s[1]-1e-3,Math.max(s[0],t+(i/n-.5+.5/n)*.5/fps))})())));R.setRenderTarget(A);R.render(scene,cam);mCopy.uniforms.t.value=A.texture;mCopy.uniforms.k.value=1/n;pass(mCopy,ACC,false)}
   if(n>1)setup(t);
   // focus on the star of the shot (the ball once it is struck)
-  let src=ACC;{const d=st.dof||[(st.T>TC+.03&&st.T<6.6?ball(st.T).p:PL.Y.world('Spine1')).distanceTo(cam.position),9],hi=1-sm(2.6,5.5,cam.position.y),am=(st.close?0:d[1])*hi;if(am>.3){dz.zf.value=d[0];dz.amt.value=am;dz.nr.value=cam.near;dz.fr.value=cam.far;mDG.uniforms.t.value=ACC.texture;pass(mDG,d1);mDM.uniforms.t.value=ACC.texture;mDM.uniforms.b.value=d1.texture;pass(mDM,DF);src=DF}}
+  let src=ACC;{const d=st.dof||[(st.T>TC+.03&&st.T<6.6?ball(st.T).p:PL.Y.world('Spine1')).distanceTo(cam.position),15],hi=1-sm(2.6,5.5,cam.position.y),am=(st.close?0:d[1])*hi;if(am>.3){dz.zf.value=d[0];dz.amt.value=am;dz.nr.value=cam.near;dz.fr.value=cam.far;mDG.uniforms.t.value=ACC.texture;pass(mDG,d1);mDM.uniforms.t.value=ACC.texture;mDM.uniforms.b.value=d1.texture;pass(mDM,DF);src=DF}}
   mBr.uniforms.t.value=src.texture;pass(mBr,b1);const blur=(a,b,x,y)=>{mBl.uniforms.t.value=a.texture;mBl.uniforms.d.value.set(x,y);pass(mBl,b)};blur(b1,b2,1/b1.width,0);blur(b2,b1,0,1/b1.height);mBl.uniforms.t.value=b1.texture;mBl.uniforms.d.value.set(1/c1.width*.7,0);pass(mBl,c1);blur(c1,c2,0,1/c1.height*.7);
   const p=st.post;PU.t.value=src.texture;PU.b.value=b1.texture;PU.c.value=c2.texture;PU.time.value=t%10;for(const k of['flash','rad','inv','vhs','dim','red','lens'])PU[k].value=p[k]||0;PU.sat.value=p.sat??1;PU.vig.value=1;pass(mPost,null);
   cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.drawImage(gl,0,0,RW,RH);hudDraw(t);return st.id};

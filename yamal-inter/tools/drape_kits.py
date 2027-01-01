@@ -17,13 +17,13 @@ for name in('shirt','shirtl'):
         v,_,F=weld(f(P[c]['p'],'f4').reshape(-1,3),f(P[c]['i'],'u4'));o=mk(c,v,F);o.modifiers.new('c','COLLISION');o.collision.thickness_outer=.004;o.collision.cloth_friction=8
     p=f(P[name]['p'],'f4').reshape(-1,3);i=f(P[name]['i'],'u4');v,inv,F=weld(p,i);n=f(P[name]['n'],'f4').reshape(-1,3);vn=np.zeros_like(v);np.add.at(vn,inv,n);vn/=np.linalg.norm(vn,axis=1,keepdims=True)+1e-9
     # loose match cut: a little more room at the waist
-    k=np.clip((neck-.12-v[:,1])/(neck-.12-hip),0,1);v2=v+vn*(.004+.020*k[:,None])
+    k=np.clip((neck-.12-v[:,1])/(neck-.12-hip),0,1);v2=v+vn*(.004+.012*k[:,None])
     o=mk('cloth',v2,F);bpy.context.view_layer.objects.active=o
     w=o.vertex_groups.new(name='pin');ax=abs(v[:,0])
     for a in range(len(v)):
         g=max(float(np.clip((v[a,1]-(neck-.20))/.10,0,1)),float(np.clip((ax[a]-.135)/.045,0,1))*float(v[a,1]>neck-.32))  # shoulders and sleeves stay on the arm
         if g>0:w.add([a],g,'REPLACE')
-    m=o.modifiers.new('cl','CLOTH');s=m.settings;s.quality=7;s.mass=.22;s.tension_stiffness=18;s.compression_stiffness=10;s.shear_stiffness=6;s.bending_stiffness=.18;s.tension_damping=8;s.compression_damping=8;s.air_damping=2;s.vertex_group_mass='pin';s.pin_stiffness=30;s.shrink_min=-.11;s.shrink_max=-.11
+    m=o.modifiers.new('cl','CLOTH');s=m.settings;s.quality=7;s.mass=.22;s.tension_stiffness=18;s.compression_stiffness=10;s.shear_stiffness=6;s.bending_stiffness=.18;s.tension_damping=8;s.compression_damping=8;s.air_damping=2;s.vertex_group_mass='pin';s.pin_stiffness=30;s.shrink_min=-.085;s.shrink_max=-.085
     c=m.collision_settings;c.collision_quality=3;c.distance_min=.004;c.use_self_collision=False;m.point_cache.frame_end=70
     for fr in range(1,71):sc.frame_set(fr)
     e=o.evaluated_get(bpy.context.evaluated_depsgraph_get());q=np.zeros(len(v)*3,'f4');e.data.vertices.foreach_get('co',q);q=q.reshape(-1,3)
