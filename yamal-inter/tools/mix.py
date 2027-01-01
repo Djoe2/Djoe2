@@ -127,9 +127,19 @@ for s in plants(44.28,46.2,lambda t:6.72+t*.85):add(fx,s,step(),.4)
 add(fx,46.2,boom(1,45,80,4),.55);add(fx,46.75,boom(.7,55,80,6),.5)
 for s in np.arange(49.4,52.6,1.0):add(fx,s,tick(),.5);add(fx,s+.5,tick(),.3)
 add(fx,49.42,boom(1.5,42,70,3),.7);add(fx,51.76,boom(1.5,36,70,2.2),.9);add(fx,52.3,riser(.9),.35)
+# ---- defender vision: power-down sweep in, low hum, air back in on the way out
+VIS=[(11.52,15.42),(21.08,25.92),(29.66,32.28)]
+for a,b in VIS:
+    t=tt(.55);add(fx,a,np.sin(2*np.pi*np.cumsum(620*np.exp(-t*5)+55)/SR)*np.exp(-t*4),.50);add(fx,a,whoosh(.5,2600,260,.2),.35)
+    t=tt(b-a);h=(np.sin(2*np.pi*55*t)+.5*np.sin(2*np.pi*82.5*t+np.sin(t*3)))*np.minimum(1,t/.4)*np.minimum(1,(b-a-t)/.25);add(fx,a,h,.10)
+    add(fx,b-.30,whoosh(.35,300,4200,.8),.30)
+for s in(9.7,11.8,21.26,26.02,28.5,30.6,30.7,30.8,30.9,34.05,38.15,4.62,47.7):add(fx,s,tick(),.28)
 # reverb send
 ir=nz(1.8)*np.exp(-tt(1.8)*3.6);ir=bp(ir,250,5000);ir/=np.sqrt((ir**2).sum())
 for c in(0,1):fx[:,c]+=.28*fftconvolve(fx[:,c],ir)[:N];mus[:,c]+=.25*fftconvolve(mus[:,c],ir)[:N]
+lowA=np.stack([bp(amb[:,c],None,380) for c in(0,1)],1);lowM=np.stack([bp(mus[:,c],None,700) for c in(0,1)],1);w=np.zeros(N)
+for a,b in VIS:w=np.maximum(w,np.interp(T,[a,a+.25,b-.12,b+.03],[0,1,1,0]))
+amb=amb*(1-w[:,None])+lowA*.8*w[:,None];mus=mus*(1-w[:,None])+lowM*w[:,None]
 # silence before strike for contrast
 gate=np.interp(T,[39.72,39.80,39.93,39.96],[1,.03,.03,1]);amb*=gate[:,None];mus*=gate[:,None]
 # duck under the voice

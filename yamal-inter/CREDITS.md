@@ -22,6 +22,9 @@ Barcelona 3-3 Inter, Champions League semi-final first leg, 30 April 2025. Yamal
 | Calhanoglu (20) nearest at the strike; 32 and 15 close by; nobody on the ground | Public preview frames of the goal on YouTube (LMu9x6HsSQc, rLg_xkttk5U) |
 | Inside the box, curled, in off the far post | ESPN match report; AFP / France 24 |
 | Youngest Champions League semi-final scorer at the time | ESPN, France 24, beIN Sports |
+| 17 years 291 days; previous record Mbappé, 18 years 140 days | Opta Analyst, beIN Sports |
+| His 100th Barcelona appearance | UEFA.com; Opta Analyst |
+| Goal mouth 7.32 m wide | IFAB Laws of the Game, Law 1 |
 
 Reports differ on one point: ESPN Deportes names Barella, not Mkhitaryan, as a player he dribbled past.
 The six-second length, distances, Sommer's exact movement and the precise defender positions are a dramatised reconstruction, not tracking data.
