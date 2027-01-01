@@ -134,6 +134,9 @@ for a,b in VIS:
     t=tt(b-a);h=(np.sin(2*np.pi*55*t)+.5*np.sin(2*np.pi*82.5*t+np.sin(t*3)))*np.minimum(1,t/.4)*np.minimum(1,(b-a-t)/.25);add(fx,a,h,.10)
     add(fx,b-.30,whoosh(.35,300,4200,.8),.30)
 for s in(9.7,11.8,21.26,26.02,28.5,30.6,30.7,30.8,30.9,34.05,38.15,4.62,47.7):add(fx,s,tick(),.28)
+# ---- closing replay (see shot CC): strike, post, net, crowd
+add(fx,49.24,whoosh(.4,500,4200,.5),.4);rp=lambda q:49.24+(q-2.75)/1.22
+add(fx,rp(5.42),kick(),.9);add(fx,rp(6.24),clang(),.55);add(fx,rp(6.35),net(),.8);add(fx,rp(6.4),boom(1.2,42,80,3),.5)
 # reverb send
 ir=nz(1.8)*np.exp(-tt(1.8)*3.6);ir=bp(ir,250,5000);ir/=np.sqrt((ir**2).sum())
 for c in(0,1):fx[:,c]+=.28*fftconvolve(fx[:,c],ir)[:N];mus[:,c]+=.25*fftconvolve(mus[:,c],ir)[:N]
