@@ -1,0 +1,2 @@
+// node dump_paths.js <out.json> : planned path + facing of every player at 60 Hz
+const {open}=require('./shot.js'),fs=require('fs');(async()=>{const{p,b,s}=await open('main.js');const d=await p.evaluate(`(async()=>{const S=await import('/src/sim.js');const o={SHOT:Math.atan2(S.POST.x-37.5,S.POST.z-2.0-8.6)};for(const id in S.PLAN){const t=S.PLAN[id];const g=k=>Array.from(t[k]).filter((_,i)=>i%2==0);o[id]={vr:S.CAST[id].vr,x:g('x'),z:g('z'),y:g('y')}}return JSON.stringify(o)})()`);fs.writeFileSync(process.argv[2],d);await b.close();s.close()})();

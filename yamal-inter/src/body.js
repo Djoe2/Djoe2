@@ -2,11 +2,13 @@ import * as THREE from 'three';
 const dec=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)};
 export const PART={skin:0,shirt:1,shorts:2,socks:3,shoes:4,eyes:5,curl:6,scalp:7,shirtl:8,hand:9,brows:10,lashes:11,hair:12};
 export const TEX={};let ENV=null;export const setEnv=t=>{ENV=t};
-export let DATA={},CLIPS={},BI={},BN=[],PAR=[],KIDS=[];
+export let MOTION={};export let DATA={},CLIPS={},BI={},BN=[],PAR=[],KIDS=[];
+export const TRUE_H={yamal:1.80,a:1.79,b:1.94,c:1.83,s:1.87}; // real player heights, metres
 export async function loadAll(){
-  await Promise.all(['yamal','a','b','c','s'].map(async k=>{DATA[k]=await(await fetch('/assets/p_'+k+'.json')).json()}));
+  await Promise.all(['yamal','a','b','c','s'].map(async k=>{const d=DATA[k]=await(await fetch('/assets/p_'+k+'.json')).json(),f=d.sc=TRUE_H[k]/d.height;d.height*=f;d.neck=d.neck.map(x=>x*f);for(const b of d.bones){b.h=b.h.map(x=>x*f);b.t=b.t.map(x=>x*f)}}));
   const mc=await (await fetch('/assets/mocap.json')).json();
   for(const k in mc){const c=mc[k];CLIPS[k]={...c,q:dec(c.q,Float32Array)}}
+  MOTION=await(await fetch('/assets/motion.json')).json();for(const k in MOTION){const m=MOTION[k];m.q=dec(m.q,Int16Array);m.r=dec(m.r,Float32Array);m.c=dec(m.c,Uint8Array)}
   await Promise.all(['skin_dark','skin_light','skin_mid','skin_mix','suit','suitl','h1','h2','h4','eye','eyeb','brow','lash','shoe'].map(n=>new THREE.TextureLoader().loadAsync('/assets/tex/'+n+'.webp').then(t=>{t.anisotropy=8;t.wrapS=t.wrapT=THREE.RepeatWrapping;TEX[n]=t})));
   BN=DATA.yamal.bones.map(b=>b.n);BN.forEach((n,i)=>BI[n]=i);PAR=DATA.yamal.bones.map(b=>b.p);
   KIDS=BN.map((_,i)=>{const r=[];BN.forEach((_,j)=>{let k=j;while(k>=0){if(k===i){r.push(j);break}k=PAR[k]}});return r});
@@ -30,6 +32,12 @@ export function fk(p,vr){const B=DATA[vr].bones,out=[];const v=new V();
   for(let i=0;i<NB;i++){const h=B[i].h;if(PAR[i]<0){out.push(new V(p.r[0]||0,p.r[1]??h[1],p.r[2]||0));continue}
     const ph=B[PAR[i]].h;v.set(h[0]-ph[0],h[1]-ph[1],h[2]-ph[2]).applyQuaternion(_q.fromArray(p.q,PAR[i]*4));out.push(out[PAR[i]].clone().add(v))}return out}
 export function tip(p,vr,bone){const B=DATA[vr].bones[BI[bone]],o=fk(p,vr)[BI[bone]];return o.add(new V(B.t[0]-B.h[0],B.t[1]-B.h[1],B.t[2]-B.h[2]).applyQuaternion(_q.fromArray(p.q,BI[bone]*4)))}
+// baked full-body track (60 Hz): pose in body frame + root
+export function track(id,f){const m=MOTION[id],p=newPose();f=Math.max(0,Math.min(m.n-1.001,f));const a=Math.floor(f),w=f-a,o=NB*4;const A=new Float32Array(o),C=new Float32Array(o);for(let i=0;i<o;i++){A[i]=m.q[a*o+i]/32767;C[i]=m.q[(a+1)*o+i]/32767}
+  mixArr(A,0,C,0,w,p.q);const g=k=>m.r[a*4+k]*(1-w)+m.r[a*4+4+k]*w;p.r=[0,g(1),0];return{p,x:g(0),z:g(2),yaw:g(3)}}
+// move the pelvis but keep both boots where they are
+export function shift(p,vr,dx,dy,dz){const P=fk(p,vr),F=['Left','Right'].map(s=>P[BI[s+'Foot']].clone()),q=['Left','Right'].map(s=>[p.q.slice(BI[s+'Foot']*4,BI[s+'Foot']*4+4),p.q.slice(BI[s+'ToeBase']*4,BI[s+'ToeBase']*4+4)]);p.r=[(p.r[0]||0)+dx,p.r[1]+dy,(p.r[2]||0)+dz];
+  ['Left','Right'].forEach((s,i)=>{const K=fk(p,vr),k=K[BI[s+'Leg']],h=K[BI[s+'UpLeg']];const pole=k.clone().sub(h.clone().add(F[i]).multiplyScalar(.5)).add(new V(0,0,.15));ik(p,vr,s+'UpLeg',s+'Leg',s+'Foot',F[i],pole);p.q.set(q[i][0],BI[s+'Foot']*4);p.q.set(q[i][1],BI[s+'ToeBase']*4)});return p}
 // two-bone IK in body frame
 export function ik(p,vr,up,lo,end,target,pole,w=1){
   const P=fk(p,vr),a=P[BI[up]],b=P[BI[lo]],c=P[BI[end]];const l1=a.distanceTo(b),l2=b.distanceTo(c);
@@ -55,7 +63,7 @@ export function toonRamp(){const d=new Uint8Array([92,92,92,255, 160,160,160,255
 const geoCache={};
 function buildGeo(vr,o){const D=DATA[vr],key=vr+o.hair+(o.gloves?1:0)+(o.long?1:0);if(geoCache[key])return geoCache[key];
   const P=[],N=[],SI=[],SW=[],PT=[],I=[],UV=[];const add=(p,n,si,sw,idx,part,uv)=>{const b=P.length/3;for(const x of p)P.push(x);for(const x of n)N.push(x);for(const x of si)SI.push(x);for(const x of sw)SW.push(x);for(const x of uv)UV.push(x);for(let i=0;i<p.length/3;i++)PT.push(part);for(const x of idx)I.push(x+b)};
-  const get=k=>{const g=D.parts[k];return{p:dec(g.p,Float32Array),n:dec(g.n,Float32Array),uv:dec(g.uv,Float32Array),si:dec(g.si,Uint16Array),sw:dec(g.sw,Float32Array),i:dec(g.i,Uint32Array)}};
+  const get=k=>{const g=D.parts[k];return{p:dec(g.p,Float32Array).map(x=>x*D.sc),n:dec(g.n,Float32Array),uv:dec(g.uv,Float32Array),si:dec(g.si,Uint16Array),sw:dec(g.sw,Float32Array),i:dec(g.i,Uint32Array)}};
   const hipY=D.bones[BI.LeftUpLeg].h[1],shx=D.bones[BI.LeftArm].h[0];const put=(k,part)=>{const g=get(k);if(part===1||part===8)for(let i=0;i<g.p.length;i+=3)if(Math.abs(g.p[i])<shx+.05){const q=Math.max(0,Math.min(1,(hipY+.17-g.p[i+1])/.13));const r=Math.hypot(g.p[i],g.p[i+2]-.03)||1;g.p[i]+=g.p[i]/r*.020*q;g.p[i+2]+=(g.p[i+2]-.03)/r*.020*q}add(g.p,g.n,g.si,g.sw,g.i,part,g.uv);return g};
   put('skin',0);put(o.long?'shirtl':'shirt',o.long?8:1);put('shorts',2);put('socks',3);put('shoes',4);const ey=put('eyes',5);put('brows',10);put('lashes',11);if(o.gloves)put('hand',9);
   if(['h1','h2','h4'].includes(o.hair))put(o.hair,12);

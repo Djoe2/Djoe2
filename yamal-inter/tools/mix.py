@@ -77,11 +77,22 @@ for a,b,ns,br in secs:
         if a>43 and a<49 and k%4==2:
             t=tt(.3);add(mus,s,bp(nz(.3),700,8000)*np.exp(-t*16),.16)
         k+=1;s+=.25
+# ---- footsteps: Yamal's real foot-plants from the baked motion, through each shot's time warp (see SH in main.js)
+import json,base64,os
+_m=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../assets/motion.json')))['Y']
+_c=np.frombuffer(base64.b64decode(_m['c']),'u1').reshape(-1,2)
+def plants(a,b,warp):
+    ts=np.linspace(a,b,4000);W=np.array([warp(x-a) for x in ts]);o=[]
+    for k in(0,1):
+        on=np.flatnonzero((_c[1:,k]>0)&(_c[:-1,k]==0))+1
+        for T0 in on/60-1.5:
+            if W[0]<T0<W[-1]:o.append(float(np.interp(T0,W,ts)))
+    o=[x for i,x in enumerate(sorted(o)) if i==0 or x-sorted(o)[i-1]>.06];print('steps %.1f-%.1f'%(a,b),np.round(o,2));return o
 # ---- cues
 cut=[1.66,3.36,5.72,6.95,9.34,11.5,15.42,16.62,18.02,21.06,25.92,28.02,29.64,32.28,33.78,35.56,38,40.48,41.46,44.28,46.2,49.24]
 for c in cut:add(fx,c-.28,whoosh(.45,350,2400,.62),.16,rng.uniform(-.5,.5))
 add(fx,.0,boom(),.75);add(fx,.0,whoosh(1.7,160,3200,.93),.50);add(fx,.55,boom(1.2),.45)
-for s in np.arange(1.72,3.3,.155):add(fx,s,step(),.35,rng.uniform(-.2,.2))
+for s in plants(1.66,3.36,lambda t:1.75+t*.92):add(fx,s,step(),.35,rng.uniform(-.2,.2))
 for s in(1.8,2.3,2.85):add(fx,s,touch(),.5)
 add(fx,2.85,riser(.5),.4);add(fx,3.36,boom(2.2,38,90,2),.9);add(fx,3.55,tick(),.3)
 d=1.2;t=tt(d);rw=np.sin(2*np.pi*np.cumsum(500+900*abs(np.sin(t*23))+900*t)/SR)*.25+sweep(nz(d),3500,700)*.9;add(fx,5.74,rw*(.6+.4*np.sign(np.sin(t*90))),.34);add(fx,6.93,boom(.8,55,60,7),.6)
@@ -92,14 +103,15 @@ add(fx,12.3,whoosh(.9,400,3000),.34,.5);add(fx,14.2,whoosh(.9,400,3000),.34,.6)
 for s in(15.45,15.95,16.3):add(fx,s,heart(),.6)
 add(fx,15.9,riser(.75),.5)
 add(fx,16.64,whoosh(.7,250,4200,.3),.85,-.2);add(fx,16.66,grass(.6),.5);add(fx,16.66,boom(1,50,90,5),.7)
-for s in np.arange(16.85,18,.16):add(fx,s,step(),.45,(s-17.4))
+for s in plants(16.62,18.02,lambda t:.78+(t/1.4)**1.25*1.35):add(fx,s,step(),.45,(s-17.4))
 for s in(16.72,17.3,17.85):add(fx,s,touch(),.55)
 for b in(17.04,27.12,34.5):add(fx,b,boom(.5,70,120,10),.75);add(fx,b,bp(nz(.15),1200,7000)*np.exp(-tt(.15)*40),.4)
 g=.16
-for s in np.arange(18.1,21,.40):add(fx,s,step(),g+.1);add(fx,s+.2,tick(),.12);g+=.045
+for s in plants(18.02,21.06,lambda t:1.62+t*.40):add(fx,s,step(),g+.1);g+=.06
+for s in np.arange(18.3,21,.40):add(fx,s,tick(),.12)
 add(fx,21.95,whoosh(.8,300,1800),.25,.6);add(fx,23.3,whoosh(.8,500,3600),.3,-.5);add(fx,24.4,whoosh(.5,700,5000),.3,-.3)
 add(fx,26.05,grass(.5),.4);add(fx,26.64,boom(1,45,80,4),.6);add(fx,27.05,grass(.6),.6);add(fx,27.1,whoosh(.6,300,3500,.3),.6)
-for s in np.arange(27.15,28,.16):add(fx,s,step(),.45)
+for s in plants(25.92,28.02,lambda t:3.02+t*.45 if t<.72 else 3.344+(t-.72)*.22 if t<1.25 else 3.46+(t-1.25)):add(fx,s,step(),.45)
 add(fx,26.7,touch(),.6);add(fx,27.3,touch(),.6)
 for i in range(4):add(fx,29.72+i*.26,boom(.3,75+i*9,60,14),.55);add(fx,29.72+i*.26,tick(),.35)
 add(fx,31.44,boom(1,40,60,4),.7)
@@ -111,6 +123,7 @@ add(fx,39.95,kick(),1.5);add(fx,39.96,boom(2.4,36,120,1.7),1.1)
 add(fx,40.35,whoosh(1.1,300,2600,.55),.6,-.3);add(fx,40.8,whoosh(.5,900,4500),.4,-.5);add(fx,41.5,whoosh(.8,400,3800,.6),.65,.4)
 add(fx,41.9,riser(.78),.5);add(fx,42.68,clang(),1.15);add(fx,42.68,boom(1.3,50,110,4),.9)
 add(fx,43.46,net(),1.3,-.1);add(fx,43.48,boom(2,42,80,2.3),.9);add(fx,44.28,boom(2.2,38,90,2),.9)
+for s in plants(44.28,46.2,lambda t:6.72+t*.85):add(fx,s,step(),.4)
 add(fx,46.2,boom(1,45,80,4),.55);add(fx,46.75,boom(.7,55,80,6),.5)
 for s in np.arange(49.4,52.6,1.0):add(fx,s,tick(),.5);add(fx,s+.5,tick(),.3)
 add(fx,49.42,boom(1.5,42,70,3),.7);add(fx,51.76,boom(1.5,36,70,2.2),.9);add(fx,52.3,riser(.9),.35)

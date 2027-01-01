@@ -3,7 +3,7 @@
 | Asset | Source | Licence |
 |---|---|---|
 | Player bodies, skin, eyes, brows, short hair, clothing base | MakeHuman base mesh and system assets via MPFB; faces reshaped, shirts cloth-simulated, kits recoloured and curls made for this project | CC0 |
-| Running and kicking motion | CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), BVH conversions | Free to use |
+| All player movement (sprints, cuts, spin, defensive shuffles, kick, celebration run) | CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), BVH conversions from github.com/una-dinosauria/cmu-mocap; about 420 captures matched and joined per player in `tools/motion.py`. Arms in the celebration, Thuram's hands and the keeper's reach are posed on top | Free to use |
 | Fonts | Anton, Barlow Condensed, Libre Baskerville | SIL OFL 1.1 |
 | Renderer | three.js | MIT |
 | Voice | ElevenLabs, "Russell - Dramatic British TV" | ElevenLabs account terms |
@@ -29,6 +29,8 @@ The six-second length, distances, Sommer's exact movement and the precise defend
 ## Rebuild
 ```
 npm install
+# only to change the movement: clone una-dinosauria/cmu-mocap and put the .bvh files you want in one folder
+node tools/dump_paths.js paths.json && python3 tools/motion.py <bvh folder> paths.json assets assets/motion.json
 export NODE_PATH=$(npm root -g)
 node tools/render.js out 0 1
 python3 tools/mix.py assets/vo.mp3 mix.wav
