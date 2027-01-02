@@ -1,7 +1,7 @@
 """Synthesise score + SFX and mix under the voice. usage: mix.py vo.mp3 out.wav"""
 import sys,subprocess,numpy as np
 from scipy.signal import butter,sosfilt,fftconvolve
-SR=48000;DUR=48.6;N=int(SR*DUR);rng=np.random.default_rng(4)
+SR=48000;DUR=55.0;N=int(SR*DUR);rng=np.random.default_rng(4)
 vo=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',sys.argv[1],'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32).astype(float)
 import json,os
 _raw=vo;vo=np.zeros(N)
@@ -54,8 +54,8 @@ def crowd(d,lo=250,hi=2400):
         f=rng.uniform(170,420);w=np.cumsum(f*(1+.03*np.sin(2*np.pi*rng.uniform(.3,1.4)*t+k)))/SR;v=v+np.sign(np.sin(2*np.pi*w))*(.5+.5*np.sin(2*np.pi*rng.uniform(.2,.7)*t+k))
     return x*(1+.5*m)+bp(v,350,1500)*.045
 # ---- ambience: stadium bed that thins out as the tension rises, dead silent before the strike, erupts on the net
-HIT=37.56;POSTT=40.71;NET=42.02
-env=np.interp(T,[0,1.9,3.9,5.4,6,7,11.2,11.8,13,14.5,19,19.8,20.6,22.2,25.5,27.2,28,31,33.4,35.2,36.6,36.95,HIT,HIT+.6,40.3,POSTT,POSTT+.1,41.9,42.15,43.2,45.3,47.6,48.6],[.30,.34,.22,.20,.13,.10,.12,.34,.20,.10,.12,.30,.16,.12,.14,.26,.12,.09,.06,.05,.02,.0,.0,.10,.20,.24,.08,.10,.85,1.0,.55,.42,.32])
+HIT2=53.30;POST2=54.12;NET2=54.27;HIT=37.56;POSTT=40.71;NET=42.02
+env=np.interp(T,[0,1.9,3.9,5.4,6,7,11.2,11.8,13,14.5,19,19.8,20.6,22.2,25.5,27.2,28,31,33.4,35.2,36.6,36.95,HIT,HIT+.6,40.3,POSTT,POSTT+.1,41.9,42.15,43.2,45.3,47.6,48.5,48.75,51,53.1,53.28,53.8,NET2-.03,NET2+.06,55.0],[.30,.34,.22,.20,.13,.10,.12,.34,.20,.10,.12,.30,.16,.12,.14,.26,.12,.09,.06,.05,.02,.0,.0,.10,.20,.24,.08,.10,.85,1.0,.55,.42,.10,.20,.34,.44,.16,.34,.40,1.0,1.0])
 for c in(0,1):amb[:,c]=crowd(DUR)*env*.30
 t=tt(5);add(amb,NET+.02,crowd(5,300,3800)*np.minimum(1,t*7)*np.exp(-t*.55),.50,-.3);add(amb,NET+.08,crowd(5,300,3800)*np.minimum(1,t*6)*np.exp(-t*.5),.50,.3)
 m=lambda n:440*2**((n-69)/12)
@@ -64,7 +64,7 @@ def pad(ns,d,br=900):
     for n in ns:
         for dt in(-.06,.05,.0):x=x+2*((m(n+dt)*t+rng.random())%1)-1
     e=np.minimum(1,t/.5)*np.minimum(1,(d-t)/.5);return bp(x,40,br)*e/len(ns)/2
-secs=[(0,3.9,[38,50,53],700),(3.9,5.45,[33,45,49],420),(6,11.3,[38,50,57],380),(11.3,13.05,[36,48,55],850),(13.05,19.05,[34,46,53],430),(19.05,20.65,[36,48,52],900),(20.65,25.6,[31,43,50],460),(25.6,27.95,[33,45,49],850),(27.95,33.35,[38,50,51],380),(33.35,36.6,[37,49,50],300),(39.5,40.7,[33,45,49],1100),(42.02,44.45,[38,50,57,62,65],3200),(44.45,46.9,[34,46,53,58,62],2400),(46.9,48.6,[38,50,53],800)]
+secs=[(0,3.9,[38,50,53],700),(3.9,5.45,[33,45,49],420),(6,11.3,[38,50,57],380),(11.3,13.05,[36,48,55],850),(13.05,19.05,[34,46,53],430),(19.05,20.65,[36,48,52],900),(20.65,25.6,[31,43,50],460),(25.6,27.95,[33,45,49],850),(27.95,33.35,[38,50,51],380),(33.35,36.6,[37,49,50],300),(39.5,40.7,[33,45,49],1100),(42.02,44.45,[38,50,57,62,65],3200),(44.45,46.9,[34,46,53,58,62],2400),(46.9,48.5,[38,50,53],800),(48.75,51.0,[38,50,57],520),(51.0,53.25,[41,53,60],1000),(54.27,55.0,[38,50,57,62,65],3200)]
 for a,b,ns,br in secs:
     x=pad(ns,b-a+.5,br);add(mus,a,x,.20 if br<2000 else .24,-.35);add(mus,a,pad(ns,b-a+.5,br),.20 if br<2000 else .24,.35)
 def pluck(n,d=.22,br=1800):
@@ -132,6 +132,17 @@ add(fx,POSTT,clang(),1.2);add(fx,POSTT,boom(1.3,50,110,4),.9)
 add(fx,NET-.07,net(),1.3,-.1);add(fx,NET,boom(2,42,80,2.3),.95);paint(42.2,.38,.6);add(fx,42.5,net(),.7,.3);paint(43.03,.38,.7);add(fx,43.06,boom(2,38,90,2),.8)
 for q in plants(43.05,44.45,lambda t:6.72+(.1+t)*.85):add(fx,q,step(),.35)
 add(fx,45.72,boom(.6,55,80,7),.45);add(fx,46.57,boom(1,45,80,4),.65);add(fx,47.38,boom(1.2,38,70,3),.6);add(fx,48.0,riser(.6),.3)
+# ---- the full goal through his eyes: eyes open, his own steps and breath, real time
+add(fx,48.52,boom(1.0,40,70,4),.6);add(fx,48.62,whoosh(.5,300,2600,.5),.45)
+lq=0
+for q in plants(48.6,54.0,lambda t:.72+t):
+    if q-lq>.19:add(fx,q,step(),.62);lq=q
+for i,q in enumerate(np.arange(49.1,53.0,.52)):add(fx,q,bp(nz(.24),500,2600)*np.sin(np.pi*tt(.24)/.24)**2,(.16 if i%2 else .10)+.02*i)
+for q in(49.35,49.95,50.6,51.15,51.75,52.3,52.8):add(fx,q,touch(),.45)
+for q in(49.98,51.38,52.98):add(fx,q,whoosh(.4,400,4200,.4),.55,rng.uniform(-.6,.6));add(fx,q,boom(.35,60,90,11),.45)
+add(fx,52.55,riser(.72),.40);add(fx,53.12,step(),.6)
+add(fx,HIT2-.01,kick(),1.45);add(fx,HIT2,boom(1.0,40,120,3),.9);add(fx,HIT2+.12,whoosh(.7,300,3400,.6),.45)
+add(fx,POST2,clang(),.8);add(fx,NET2,net()[:int(.7*SR)],1.1);add(fx,NET2,boom(.7,42,80,3),.8)
 # ---- defender vision: power-down sweep in, low hum, air back in on the way out
 VIS=[(7.12,11.3),(14.62,16.75)]
 for a,b in VIS:
