@@ -9,7 +9,7 @@ export function buildWorld(scene){
     s.fragmentShader='varying vec3 vW;uniform float bp;\n'+NOISE+`float ln(float d,float w){float a=fwidth(d)*.8+.004;return 1.-smoothstep(w-a,w+a,abs(d));}
       float seg(vec2 p,vec2 a,vec2 b){vec2 q=clamp(p,min(a,b),max(a,b));return length(p-q);}\n`+s.fragmentShader.replace('#include <color_fragment>',`
       vec2 p=vW.xz; vec2 q=vec2(abs(p.x),abs(p.y));
-      float st=step(.5,fract(p.x/11.)); vec3 g=mix(vec3(.017,.122,.030),vec3(.029,.172,.038),st);
+      float st=step(.5,fract(p.x/11.)); vec3 g=mix(vec3(.030,.165,.022),vec3(.046,.222,.030),st);
       float n=vn(p*1.3)*.5+vn(p*7.)*.3+vn(p*vec2(60.,44.))*.35; g*=.78+.38*n;
       float w=.06,l=0.;
       #define S(ax,ay,bx,by) {float d=seg(q,vec2(ax,ay),vec2(bx,by));float a=fwidth(d)+.004;l=max(l,1.-smoothstep(w-a,w+a,d));}
@@ -19,11 +19,11 @@ export function buildWorld(scene){
       diffuseColor.rgb=mix(g,vec3(.80,.86,.84)*(.82+.25*n),l*.93);if(bp>0.){vec2 g1=abs(fract(p/2.-.5)-.5)*2.,w1=fwidth(p)*1.1+.012;float gr=max(1.-smoothstep(w1.x*.5,w1.x,g1.x),1.-smoothstep(w1.y*.5,w1.y,g1.y));diffuseColor.rgb+=vec3(.25,1.3,.85)*gr*bp*.55;}`)};
   const pitch=new THREE.Mesh(new THREE.PlaneGeometry(260,220),pm);pitch.rotation.x=-Math.PI/2;pitch.receiveShadow=true;scene.add(pitch);
   // ---- grass blades around focus (wraps)
-  const N=26000,bg=new THREE.InstancedBufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute([-.0045,0,0,.0045,0,0,0,1,0],3));const o=new Float32Array(N*4);for(let i=0;i<N;i++){o[i*4]=Math.random()*7;o[i*4+1]=Math.random()*7;o[i*4+2]=.018+Math.random()*.026;o[i*4+3]=Math.random()*6.28}
-  let sd=11;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};for(let i=0;i<N;i++){o[i*4]=rnd()*7;o[i*4+1]=rnd()*7;o[i*4+2]=.016+rnd()*.024;o[i*4+3]=rnd()*6.28}
+  const N=46000,bg=new THREE.InstancedBufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute([-.0058,0,0,.0058,0,0,0,1,0],3));const o=new Float32Array(N*4);for(let i=0;i<N;i++){o[i*4]=Math.random()*7;o[i*4+1]=Math.random()*7;o[i*4+2]=.018+Math.random()*.026;o[i*4+3]=Math.random()*6.28}
+  let sd=11;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};for(let i=0;i<N;i++){o[i*4]=rnd()*7;o[i*4+1]=rnd()*7;o[i*4+2]=.018+rnd()*rnd()*.050;o[i*4+3]=rnd()*6.28}
   bg.setAttribute('o',new THREE.InstancedBufferAttribute(o,4));bg.instanceCount=N;
-  const bm=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{f:U.focus},vertexShader:`attribute vec4 o;uniform vec3 f;varying float h;varying vec2 w;void main(){vec2 c=mod(o.xy-f.xz,7.)-3.5+f.xz;w=c;h=position.y;float a=o.w;vec3 p=vec3(c.x+cos(a)*position.x*1.3+cos(a*3.)*.012*h,position.y*o.z,c.y+sin(a)*position.x*1.3+sin(a*3.)*.012*h);float d=length(c-f.xz);p.y*=smoothstep(3.5,2.2,d);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`.replace('smoothstep(3.5,2.2,d)','(1.-smoothstep(2.2,3.5,d))'),
-    fragmentShader:`varying float h;varying vec2 w;void main(){float st=step(.5,fract(w.x/11.));vec3 g=mix(vec3(.016,.128,.030),vec3(.028,.182,.038),st);gl_FragColor=vec4(g*(.55+1.05*h),1.);}`});
+  const bm=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{f:U.focus},vertexShader:`attribute vec4 o;uniform vec3 f;varying float h;varying vec2 w;void main(){vec2 c=mod(o.xy-f.xz,7.)-3.5+f.xz;w=c;h=position.y;float a=o.w;vec3 p=vec3(c.x+cos(a)*position.x*1.3+cos(a*3.)*.022*h,position.y*o.z,c.y+sin(a)*position.x*1.3+sin(a*3.)*.022*h);float d=length(c-f.xz);p.y*=smoothstep(3.5,2.2,d);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`.replace('smoothstep(3.5,2.2,d)','(1.-smoothstep(2.2,3.5,d))'),
+    fragmentShader:`varying float h;varying vec2 w;void main(){float st=step(.5,fract(w.x/11.));vec3 g=mix(vec3(.030,.165,.022),vec3(.046,.222,.030),st);gl_FragColor=vec4(g*mix(vec3(.50),vec3(1.95,1.62,1.3),h*h*.9+.1*h),1.);}`});
   const blades=new THREE.Mesh(bg,bm);blades.frustumCulled=false;scene.add(blades);
   // ---- goal
   const post=new THREE.MeshToonMaterial({color:'#ffffff'}),goal=new THREE.Group(),ink=new THREE.MeshBasicMaterial({color:'#0a0b14',side:THREE.BackSide});
@@ -74,8 +74,10 @@ export function buildBall(scene){
     const ph=1.618034,d=[];for(const a of[-1,1])for(const b of[-1,1]){d.push([0,a,b*ph],[a,b*ph,0],[b*ph,0,a])}
     s.fragmentShader='varying vec3 vR;\n'+s.fragmentShader.replace('#include <color_fragment>',`vec3 c=vec3(.80);vec3 D[12];${d.map((v,i)=>{const l=Math.hypot(...v);return`D[${i}]=vec3(${v.map(x=>(x/l).toFixed(5)).join(',')});`}).join('')}
      float best=-1.;vec3 bd=D[0];for(int i=0;i<12;i++){float k=dot(vR,D[i]);if(k>best){best=k;bd=D[i];}}
-     vec3 up=abs(bd.y)>.9?vec3(1.,0.,0.):vec3(0.,1.,0.);vec3 t=normalize(cross(bd,up)),b=cross(bd,t);vec2 q=vec2(dot(vR,t),dot(vR,b));float a=atan(q.y,q.x),r=length(q);float st=.20+.13*cos(a*5.);
-     if(r<st)c=vec3(.05,.10,.36); else if(r<st+.035)c=vec3(.96,.25,.42); diffuseColor.rgb=c;`)};
+     vec3 E[4];E[0]=vec3(.577,.577,.577);E[1]=vec3(.577,-.577,-.577);E[2]=vec3(-.577,.577,-.577);E[3]=vec3(-.577,-.577,.577);best=-1.;for(int i=0;i<4;i++){float k=dot(vR,E[i]);if(k>best){best=k;bd=E[i];}}
+     vec3 up=vec3(0.,1.,0.);vec3 t=normalize(cross(bd,up)),b=cross(bd,t);vec2 q=vec2(dot(vR,t),dot(vR,b));float r=length(q),a=atan(q.y,q.x)+r*2.6;
+     float pr=cos(a*3.);float blade=smoothstep(.10,.16,r)*(1.-smoothstep(.60,.66,r));float sw=step(.52+.30*r,pr)*blade;c=vec3(.90,.91,.93);if(sw>.5)c=vec3(.035,.04,.055);
+     float sm=abs(pr);float ln=1.-smoothstep(.0,.05,abs(pr+.35))*1.;if(r>.16&&ln>.5)c*=.45;float e2=1.-smoothstep(.006,.014,abs(r-.70));c*=1.-.5*e2;diffuseColor.rgb=c;`)};
   const g=new THREE.Group(),b=new THREE.Mesh(new THREE.SphereGeometry(.11,36,24),m);b.castShadow=true;g.add(b);const o=new THREE.Mesh(new THREE.SphereGeometry(.11,24,16),new THREE.MeshBasicMaterial({color:'#0a0b14',side:THREE.BackSide}));g.add(o);scene.add(g);g.ball=b;g.outl=o;return g}
 export function ribbon(scene,col,op=1,add=false){const g=new THREE.BufferGeometry(),n=80;g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*6),3));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(n*4),2));const I=[];for(let i=0;i<n-1;i++){const b=i*2;I.push(b,b+1,b+2,b+1,b+3,b+2)}g.setIndex(I);
   const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:add?THREE.AdditiveBlending:THREE.NormalBlending,uniforms:{c:{value:new THREE.Color(col)},o:{value:op},p:{value:1},dash:{value:0},time:U.time,tail:{value:0}},vertexShader:`varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,fragmentShader:`uniform vec3 c;uniform float o,p,dash,time,tail;varying vec2 u;void main(){if(u.x>p)discard;float e=abs(u.y-.5)*2.;float a=(1.-smoothstep(.75,1.,e))*.9;float g=0.;if(dash>0.){float q=fract(u.x*dash+e*.42-time*1.5);float ch=smoothstep(.0,.06,q)*(1.-smoothstep(.50,.56,q));g=ch;a=(1.-smoothstep(.94,1.,e))*(.26+.74*ch)+.45*smoothstep(.80,.9,e)*(1.-smoothstep(.94,1.,e));}if(tail>0.)a*=pow(u.x,1.5)*(1.-e*e);gl_FragColor=vec4(mix(c*(1.+.8*(1.-e)),vec3(1.6),g*.55),a*o);}`});

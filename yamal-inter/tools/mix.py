@@ -93,21 +93,24 @@ def hit(t,g=.75):add(fx,t,boom(.5,70,120,10),g);add(fx,t,bp(nz(.15),1200,7000)*n
 def paint(t,d=.45,g=.75): # brush-streak wipe: three quick dry swipes
     for k,p in((0,-.5),(.07,.1),(.15,.5)):add(fx,t+k,whoosh(d-.05*k,900,6500,.45),g*.55,p);add(fx,t+k+.03,bp(nz(.28),2500,9000)*np.sin(np.pi*tt(.28)/.28)**2,g*.30,p)
 for c in(1.95,3.95,11.3,13.05,20.65,22.15,24.75,27.95,29.3):add(fx,c-.28,whoosh(.45,350,2400,.62),.16,rng.uniform(-.5,.5))
-# real boots on turf, then the same run in 3D
-add(fx,0,boom(1.4),.6)
-for q in(.08,.36,.62):add(fx,q,step(),.5);add(fx,q+.03,grass(.25),.22)
-add(fx,.22,touch(),.6);add(fx,.58,touch(),.55);paint(.60,.42)
-add(fx,.62,boom(1,45,80,4),.5)
-for q in plants(1.0,1.95,lambda t:3.86+(t+1.0)*.5):add(fx,q,step(),.35)
-for i in range(3):add(fx,2.30+i*.28,boom(.3,75+i*9,60,14),.6);add(fx,2.30+i*.28,tick(),.35)
-add(fx,2.78,boom(1,42,70,4),.55);add(fx,4.23,boom(.7,55,80,6),.5);add(fx,4.57,boom(1.4,36,70,3),.6)
+# opens on the strike: two steps, contact at .70, the ball leaves
+add(fx,0,boom(1.0),.35);add(fx,.10,step(),.55);add(fx,.34,step(),.55);add(fx,.36,grass(.2),.3);add(fx,.0,riser(.66),.28)
+add(fx,.69,kick(),1.15);add(fx,.70,boom(1.6,40,110,2.6),.7);add(fx,1.02,whoosh(.9,300,2600,.45),.55,-.2)
+# one, two, three, all of them
+for k,q in enumerate((1.95,2.47,2.97)):add(fx,q,boom(.45,64+k*8,90,11),.8);add(fx,q,tick(),.4);add(fx,q-.16,whoosh(.25,700,4200,.7),.28,(-.4,.4,0)[k])
+add(fx,3.45,boom(1.2,42,80,4),.75);add(fx,4.23,boom(.7,55,80,6),.5);add(fx,4.57,boom(1.4,36,70,3),.6)
 d=.55;t=tt(d);rw=np.sin(2*np.pi*np.cumsum(500+900*abs(np.sin(t*23))+1900*t)/SR)*.25+sweep(nz(d),3500,700)*.9;add(fx,5.45,rw*(.6+.4*np.sign(np.sin(t*90))),.34);add(fx,5.99,boom(.8,55,60,7),.6)
 for q in(6.1,6.95,8.9,10.6,28.05,28.85,33.5,34.35,35.45,36.15):add(fx,q,heart(),.62)
 for q in(7.25,9.28,14.75,16.85):add(fx,q,boom(.6,60,80,9),.45);add(fx,q,tick(),.25)
-add(fx,7.9,whoosh(.9,400,3000),.32,.5);add(fx,9.75,whoosh(.9,400,3000),.32,.6);add(fx,10.7,riser(.62),.4)
+add(fx,7.95,whoosh(.7,400,3400),.45,.5);add(fx,10.0,whoosh(.8,400,3400),.40,.5)
+for q in plants(7.1,9.25,lambda t:.36+np.where(t<.75,t*.22,.165+(t-.75)*.50)):add(fx,q,step(),.4)
+for q in plants(9.25,11.3,lambda t:.56+np.where(t<.8,t*.30,.24+(t-.8)*.46)):add(fx,q,step(),.4)
+for q in plants(14.6,16.75,lambda t:1.80+t*.34):add(fx,q,step(),.42)
+for q in plants(44.45,48.6,lambda t:2.84+2.44*t/4.15):add(fx,q,step(),.34)
+for q in(8.35,10.3,15.3,16.2,17.6,45.1,46.2,47.3):add(fx,q,touch(),.38);add(fx,10.7,riser(.62),.4)
 add(fx,11.32,whoosh(.7,250,4200,.3),.8,-.2);add(fx,11.34,grass(.6),.5);add(fx,11.34,boom(1,50,90,5),.6);hit(11.72)
 for q in plants(11.3,13.05,lambda t:.78+(t/1.4)**1.25*1.35):add(fx,q,step(),.45)
-for q in plants(13.05,14.6,lambda t:1.62+(.05+t*1.55)*.40):add(fx,q,step(),.28)
+for q in plants(13.05,14.6,lambda t:2.08+(.05+t*1.55)*.28):add(fx,q,step(),.28)
 for q in np.arange(13.2,14.6,.3):add(fx,q,tick(),.12)
 add(fx,15.5,whoosh(.8,300,1800),.25,.6);add(fx,16.95,whoosh(.8,500,3600),.3,-.5);add(fx,18.0,whoosh(.5,700,5000),.3,-.3)
 add(fx,19.10,grass(.6),.55);add(fx,19.12,whoosh(.6,300,3500,.3),.6);hit(19.57)
@@ -117,6 +120,9 @@ add(fx,24.9,riser(.75),.35);add(fx,25.75,touch(),.9);add(fx,25.72,grass(.35),.35
 add(fx,29.38,boom(.5,70,80,9),.5);add(fx,30.1,boom(.8,48,80,5),.6)
 for i in range(5):add(fx,31.43+i*.17,boom(.25,70+i*8,60,15),.45);add(fx,31.43+i*.17,tick(),.28)
 add(fx,31.95,boom(1,40,60,4),.55);add(fx,33.97,boom(2.0,34,60,2.2),.85);add(fx,35.3,boom(1.2,38,40,3),.35)
+# the gap lights up: a low hit, a rising shimmer, then it is cut dead for the strike
+add(fx,36.22,boom(.9,46,90,5),.7);add(fx,36.22,tick(),.45);add(fx,36.20,riser(.74),.34)
+for q in(7.1,11.02,14.6,16.45):add(fx,q,whoosh(.32,900,6500,.5),.42)
 # the silence: only breath-level heartbeats, real turf, then everything at once
 add(fx,36.76,bp(nz(.35),2500,9000)*np.sin(np.pi*tt(.35)/.35)**2,.28,.3);add(fx,37.12,step(),.45);add(fx,37.34,step(),.55);add(fx,37.36,grass(.15),.35)
 add(fx,HIT-.02,kick(),1.6);add(fx,HIT,boom(2.6,36,120,1.6),1.15);add(fx,HIT,bp(nz(.5),300,9000)*np.exp(-tt(.5)*9),.55)
@@ -125,9 +131,9 @@ add(fx,38.55,whoosh(1.0,300,2400,.55),.45,-.3);add(fx,39.55,whoosh(.8,400,3800,.
 add(fx,POSTT,clang(),1.2);add(fx,POSTT,boom(1.3,50,110,4),.9)
 add(fx,NET-.07,net(),1.3,-.1);add(fx,NET,boom(2,42,80,2.3),.95);paint(42.2,.38,.6);add(fx,42.5,net(),.7,.3);paint(43.03,.38,.7);add(fx,43.06,boom(2,38,90,2),.8)
 for q in plants(43.05,44.45,lambda t:6.72+(.1+t)*.85):add(fx,q,step(),.35)
-add(fx,45.72,boom(.6,55,80,7),.45);add(fx,46.57,boom(1,45,80,4),.65);add(fx,47.38,boom(1.2,38,70,3),.6);paint(48.22,.38,.7)
+add(fx,45.72,boom(.6,55,80,7),.45);add(fx,46.57,boom(1,45,80,4),.65);add(fx,47.38,boom(1.2,38,70,3),.6);add(fx,48.0,riser(.6),.3)
 # ---- defender vision: power-down sweep in, low hum, air back in on the way out
-VIS=[(7.12,11.3),(14.62,19.05),(31.17,33.35)]
+VIS=[(7.12,11.3),(14.62,16.75)]
 for a,b in VIS:
     t=tt(.55);add(fx,a,np.sin(2*np.pi*np.cumsum(620*np.exp(-t*5)+55)/SR)*np.exp(-t*4),.50);add(fx,a,whoosh(.5,2600,260,.2),.35)
     t=tt(b-a);h=(np.sin(2*np.pi*55*t)+.5*np.sin(2*np.pi*82.5*t+np.sin(t*3)))*np.minimum(1,t/.4)*np.minimum(1,(b-a-t)/.25);add(fx,a,h,.10);add(fx,b-.30,whoosh(.35,300,4200,.8),.30)

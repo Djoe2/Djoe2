@@ -11,3 +11,5 @@ const cam=new THREE.PerspectiveCamera(30,W/H,.05,100);
 const cu=(p,y,dx,fov)=>{cam.fov=fov;cam.updateProjectionMatrix();const h=p.world('Head',[0,.09,.05]);cam.position.set(h.x+dx,h.y+.02,h.z+1.6);cam.lookAt(h.x,h.y-.03,h.z)};
 window.shot=k=>{if(k==0){cam.fov=30;cam.position.set(.8,1.5,9.2);cam.updateProjectionMatrix();cam.lookAt(.8,.9,0)}if(k==2){cam.fov=30;cam.updateProjectionMatrix();cam.position.set(.6,.5,2.6);cam.lookAt(.2,.45,0)}
  const H=[a,d,e,f,g2,h2];if(k>=10)cu(H[k-10],0,.55,k==10?15:19);r.render(s,cam)};window.shot(0);
+
+window.hand=(k,d=.45,b='LeftHand',ox=.3,oz=.3)=>{const P=[a,d_,e,f,g2,h2,b_,c][k],h=P.world(b);cam.fov=30;cam.updateProjectionMatrix();cam.position.set(h.x+ox,h.y+.05,h.z+oz+d);cam.lookAt(h);r.render(s,cam)};const d_=d,b_=b;window.body=(k,w=3.2,ox=.8,y=1.05)=>{const P=[a,d,e,f,g2,h2,b,c][k],h=P.world('Hips');cam.fov=30;cam.updateProjectionMatrix();cam.position.set(h.x+ox,y+.1,h.z+w);cam.lookAt(h.x,y,h.z);r.render(s,cam)};
